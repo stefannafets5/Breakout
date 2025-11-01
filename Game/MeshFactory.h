@@ -1,0 +1,38 @@
+#pragma once
+
+#include "core/gpu/mesh.h"
+
+namespace MeshFactory
+{
+	Mesh* CreateSquare(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, bool fill = true);
+	Mesh* CreateTriangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, bool fill = true);
+
+    inline glm::mat3 Translate(float translateX, float translateY)
+    {
+        return glm::mat3(
+            1, 0, 0,
+            0, 1, 0,
+            translateX, translateY, 1
+        );
+    }
+
+    inline glm::mat3 Scale(float scaleX, float scaleY)
+    {
+        return glm::mat3(
+            scaleX, 0, 0,
+            0, scaleY, 0,
+            0, 0, 1
+        );
+    }
+
+    inline glm::mat3 Rotate(float radians)
+    {
+        float cosA = cos(radians);
+        float sinA = sin(radians);
+        return glm::mat3(
+            cosA, sinA, 0,
+            -sinA, cosA, 0,
+            0, 0, 1
+        );
+    }
+}
