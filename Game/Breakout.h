@@ -10,6 +10,15 @@ namespace breakout
         EDITOR,
         GAME
     };
+    enum MeshesID
+    {
+        MESH_BORDER = 0,
+        MESH_DESIGN_GRID = 1,
+		MESH_REMAINING_BLOCKS = 2,
+		MESH_SOLID_BLOCK = 3,
+		MESH_DRAGGED_BLOCK = 5,
+        MESH_GAME_OBJECTS = 6
+	};
 
     class Breakout : public gfxc::SimpleScene
     {
@@ -38,11 +47,12 @@ namespace breakout
         void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
         void OnWindowResize(int width, int height) override;
 
-        void RenderScene(bool isEditorScene);
+        void RenderScene(MeshesID id);
 
         std::unique_ptr<Editor> editor; // pointer to editor
         GameState currentState;
         glm::vec2 mouseWorldPos;
+		bool isit = true;
 
         void UpdateMouseWorldPosition(int mouseX, int mouseY);
 

@@ -1,4 +1,5 @@
 #include "lab_m1/Breakout/Game/Breakout.h"
+#include "lab_m1/Breakout/Game/Colors.h"
 
 #include <vector>
 #include <string>
@@ -20,20 +21,21 @@ Breakout::~Breakout()
 
 void Breakout::Init()
 {
-    /*glm::ivec2 resolution = window->GetResolution();
+    glm::ivec2 resolution = window->GetResolution();
     auto camera = GetSceneCamera();
     camera->SetOrthographic(0, (float)resolution.x, 0, (float)resolution.y, 0.01f, 400);
     camera->SetPosition(glm::vec3(0, 0, 50));
     camera->SetRotation(glm::vec3(0, 0, 0));
     camera->Update();
-    GetCameraInput()->SetActive(false);*/
+    GetCameraInput()->SetActive(false);
 
     editor = std::make_unique<Editor>();
-    editor->Init(window->GetResolution());
+    editor->Init(window->GetResolution(), 15, 10);
 
-    editor->GenerateMeshes(0.05f, 0.2f);
-    for (auto mesh : editor->editorMeshes)
-        AddMeshToList(mesh);
+    editor->GenerateBorderMeshes(500.0f, 5.0f, resolution);
+    editor->GenerateDesignGridMeshes(550.0f, 40.0f, 20.0f, 70.0f, 70.0f);
+	editor->GenerateRemainingBlocksMeshes(550.0f, 970.0f, 20.0f, 70.0f, 70.0f);
+	editor->GenerateSolidBlock(215.0f, 500.0f, 72.5f, 72.5f);
 }
 
 void Breakout::FrameStart()
@@ -42,21 +44,56 @@ void Breakout::FrameStart()
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Breakout::RenderScene(bool isEditorScene)
+void Breakout::RenderScene(MeshesID id)
 {
-    if (isEditorScene)
+    if (id == MESH_DESIGN_GRID)
     {
-        for (Mesh* mesh : editor->editorMeshes)
+        for (auto gridElement : editor->designGridMeshes)
         {
-            RenderMesh2D(mesh, glm::mat3(1), glm::vec3(0.2f, 0.4f, 1.0f));
+            if (gridElement.visible)
+            {
+                RenderMesh2D(gridElement.mesh, glm::mat3(1), Colors::BLUE);
+            }
         }
     }
+    else if (id == MESH_BORDER)
+    {
+        for (Mesh * mesh : editor->borderMeshes)
+        {
+            RenderMesh2D(mesh, glm::mat3(1), Colors::RED);
+        }
+    }
+    else if (id == MESH_REMAINING_BLOCKS)
+    {
+        for (auto block : editor->remainingBlocksMeshes)
+        {
+            if (block.visible)
+            {
+                RenderMesh2D(block.mesh, glm::mat3(1), Colors::GREEN);
+            }
+        }
+    }
+    else if (id == MESH_SOLID_BLOCK)
+    {
+        RenderMesh2D(editor->solidBlock.mesh, glm::mat3(1), Colors::GRAY);
+    }
+    else if (id == MESH_DRAGGED_BLOCK)
+    {
+        if (editor->isDraggingSolidBlock && editor->draggedBlock)
+        {
+            RenderMesh2D(editor->draggedBlock->mesh, glm::mat3(1), Colors::GRAY);
+        }
+	}
 }
 
 void Breakout::Update(float deltaTimeSeconds)
 {
     glViewport(0, 0, window->props.resolution.x, window->props.resolution.y);
-	RenderScene(true);
+    RenderScene(MESH_BORDER);
+	RenderScene(MESH_DESIGN_GRID);
+	RenderScene(MESH_REMAINING_BLOCKS);
+	RenderScene(MESH_SOLID_BLOCK);
+	RenderScene(MESH_DRAGGED_BLOCK);
 }
 
 void Breakout::FrameEnd()
@@ -84,19 +121,22 @@ void Breakout::OnKeyRelease(int key, int mods)
 
 void Breakout::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 {
-    // Add mouse move event
+    editor->DragSolidBlock(glm::vec2(mouseX, mouseY));
 }
 
 
 void Breakout::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
-    // Add mouse button press event
+    
+    if (button != 1) return;
+    editor->StartDraggingSolidBlock(glm::vec2(mouseX, mouseY));
 }
 
 
 void Breakout::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
 {
-    // Add mouse button release event
+    if (button != 1) return;
+    editor->ReleaseSolidBlock(glm::vec2(mouseX, mouseY));
 }
 
 
