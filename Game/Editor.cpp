@@ -3,6 +3,7 @@
 #include "lab_m1/Breakout/Game/Colors.h"
 
 #include <iostream>
+#include <queue>
 
 using namespace std;
 using namespace breakout;
@@ -21,17 +22,11 @@ void Editor::Init(const glm::vec2& resolution, int gridWidth, int gridHeight)
     designGridWidth = gridWidth;
     designGridHeight = gridHeight;
 	heldBlockType = BlockID::NONE;
-	startGamePressed = false;
 	currentBlocks = 0;
     designGridData.resize(designGridHeight, std::vector<BlockID>(designGridWidth, BlockID::NONE));
 }
 
-void Editor::Update(float deltaTimeSeconds, const glm::vec2& mouseWorldPos)
-{
-    this->mouseWorldPos = mouseWorldPos;
-}
-
-UIElement Editor::GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type, Mesh* mesh, bool visible, int numeber)
+UIElement Editor::GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type, Mesh* mesh, bool visible, int number, glm::ivec2& matrixPos)
 {
     UIElement element;
     element.name = name;
@@ -41,6 +36,8 @@ UIElement Editor::GenerateUIElement(const std::string& name, glm::vec2& position
     element.type = type;
     element.mesh = mesh;
 	element.visible = visible;
+	element.number = number;
+	element.matrixPos = matrixPos;
     return element;
 }
 
@@ -60,7 +57,7 @@ std::vector<UIElement> Editor::GenerateDesignGridMeshes(float xOffset, float yOf
             std::string name = "designGrid_block_" + std::to_string(j) + "_" + std::to_string(i);
 
             Mesh* block = MeshFactory::CreateRectangle(name, pos, Colors::BLUE, width, height, true);
-			UIElement element = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::NONE, block, true, 0);
+			UIElement element = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::NONE, block, true, 0, glm::ivec2 (i, j));
             designGridMeshes.push_back(element);
         }
     }
@@ -97,7 +94,7 @@ std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, floa
         std::string name = "green_block_" + std::to_string(i);
 
         Mesh* block = MeshFactory::CreateRectangle(name, pos, Colors::GREEN, width, height, true);
-		UIElement element = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::REMAINING_BLOCK, block, true, i + 1);
+		UIElement element = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::REMAINING_BLOCK, block, true, i + 1, glm::ivec2(-1, -1));
         remainingBlocksMeshes.push_back(element);
     }
 
@@ -106,7 +103,7 @@ std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, floa
 
 	// Generate start button
     Mesh* startButton = MeshFactory::CreateStartButton("start_button", glm::vec3(buttonX, buttonY, 0), Colors::GREEN, width, height, true);
-	UIElement startButtonElement = GenerateUIElement("start_button", glm::vec2(buttonX, buttonY), width, height, BlockID::START_BUTTON, startButton, true, 0);
+	UIElement startButtonElement = GenerateUIElement("start_button", glm::vec2(buttonX, buttonY), width, height, BlockID::START_BUTTON, startButton, true, 0 , glm::ivec2(-1, -1));
     remainingBlocksMeshes.push_back(startButtonElement);
 
     return remainingBlocksMeshes;
@@ -117,7 +114,7 @@ UIElement Editor::GenerateSolidBlock(float xOffset, float yOffset, float width, 
     glm::vec3 pos(designGridBottomLeft.x + xOffset, designGridBottomLeft.y + yOffset, 0);
     std::string name = "Solid_block";
     Mesh* mesh = MeshFactory::CreateRectangle(name, pos, Colors::GRAY, width, height, true);
-    solidBlock = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::SOLID_BLOCK, mesh, true, 0);
+    solidBlock = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::SOLID_BLOCK, mesh, true, 0, glm::ivec2(-1, -1));
 	return solidBlock;
 }
 
@@ -130,8 +127,8 @@ void Editor::StartDraggingSolidBlock(const glm::vec2& mousePos)
         draggedBlock = new UIElement(solidBlock);
 		draggedBlock->type = SOLID_BLOCK_IN_GRID;
 		draggedBlock->name = "dragged_solid_block_" + std::to_string(solidBlock.position.x) + "_" + std::to_string(solidBlock.position.y);
-        draggedBlock->position = mousePos - glm::vec2(draggedBlock->width / 2, draggedBlock->height / 2);
-        draggedBlock->mesh = MeshFactory::CreateRectangle("dragged_solid_block_", glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 0), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
+        draggedBlock->position = glm::vec2(mousePos.x - draggedBlock->width / 2, resolution.y - mousePos.y - draggedBlock->height / 2);
+        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
         isDraggingSolidBlock = true;
     }
 }
@@ -140,7 +137,8 @@ void Editor::DragSolidBlock(const glm::vec2& mousePos)
 {
     if (isDraggingSolidBlock && draggedBlock)
     {
-        draggedBlock->position = mousePos - glm::vec2(draggedBlock->width / 2, draggedBlock->height / 2);
+        draggedBlock->position = glm::vec2(mousePos.x - draggedBlock->width / 2, resolution.y - mousePos.y - draggedBlock->height / 2);
+        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
     }
 }
 
@@ -153,6 +151,8 @@ void Editor::ReleaseSolidBlock(const glm::vec2& mousePos)
     if (element && element->type == NONE && currentBlocks < MAX_BLOCKS)
     {
         draggedBlock->position = element->position;
+        draggedBlock->matrixPos = element->matrixPos;
+        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x - 10.0f, draggedBlock->position.y - 10.0f, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
         designGridMeshes.push_back(*draggedBlock);
         remainingBlocksMeshes[MAX_BLOCKS - currentBlocks - 1].visible = false;
         currentBlocks++;
@@ -163,34 +163,126 @@ void Editor::ReleaseSolidBlock(const glm::vec2& mousePos)
     isDraggingSolidBlock = false;
 }
 
-void Editor::OnWindowResize(const glm::vec2& newResolution)
+void Editor::RemoveSolidBlock(const glm::vec2& mousePos)
 {
-    resolution = newResolution;
+	if (currentBlocks == 0) return;
+	// invert y coordinate
+    glm::vec2 worldMousePos(mousePos.x, resolution.y - mousePos.y);
+
+    UIElement* element = GetElementUnderMouse(mousePos);
+
+    if (element && element->type == SOLID_BLOCK_IN_GRID)
+    {
+		// make iterator for the element to be removed
+        std::vector<UIElement>::iterator it = std::find_if(designGridMeshes.begin(), designGridMeshes.end(), [&](const UIElement& el)
+        {
+            return &el == element;
+        });
+		// erase the element if found
+        if (it != designGridMeshes.end())
+        {
+            designGridMeshes.erase(it);
+			currentBlocks--;
+			remainingBlocksMeshes[MAX_BLOCKS - currentBlocks - 1].visible = true;
+        }
+    }
 }
 
-bool Editor::IsGameStarting() const
+bool Editor::CheckBlocksConnection()
 {
-    return startGamePressed;
-}
+	// Create a temporary grid to mark occupied cells
+	int nrBlocks = 0;
+    std::vector<std::vector<bool>> tempGrid(designGridHeight, std::vector<bool>(designGridWidth, false));
+    for (const auto& element : designGridMeshes)
+    {
+        if (element.type == SOLID_BLOCK_IN_GRID)
+        {
+			tempGrid[element.matrixPos.x][element.matrixPos.y] = true;
+			nrBlocks++;
+        }
+    }
+	// 0 blocks are not allowed
+    if (nrBlocks == 0)
+    {
+        return false;
+    }
+	// 1 block is connected
+    if (nrBlocks == 1)
+    {
+        return true;
+    }
 
+	// Find the first occupied cell to start BFS
+    glm::ivec2 start(-1, -1);
+    for (int i = 0; i < designGridHeight && start.x == -1; i++)
+    {
+        for (int j = 0; j < designGridWidth; j++)
+        {
+            if (tempGrid[i][j])
+            {
+                start = glm::ivec2(i, j);
+                break;
+            }
+        }
+    }
 
-bool Editor::CheckCollision(const UIElement& target, const UIElement& other) const
-{
-    glm::vec2 targetCenter = target.position + glm::vec2(target.width / 2.0f, target.height / 2.0f);
+    // BFS
+    std::vector<std::vector<bool>> visited(designGridHeight, std::vector<bool>(designGridWidth, false));
+    std::vector<glm::ivec2> directions = { {-1, 0}, {1, 0}, {0, -1}, {0, 1} }; // up, down, left, right
+    std::queue<glm::ivec2> q;
+    q.push(start);
+    visited[start.x][start.y] = true;
+    int connectedBlocks = 1;
 
-    bool insideX = targetCenter.x >= other.position.x && targetCenter.x <= (other.position.x + other.width);
-    bool insideY = targetCenter.y >= other.position.y && targetCenter.y <= (other.position.y + other.height);
+    while (!q.empty())
+    {
+        glm::ivec2 cur = q.front();
+        q.pop();
 
-    return insideX && insideY;
+        for (glm::ivec2 d : directions)
+        {
+            int neighbouri = cur.x + d.x;
+            int neighbourj = cur.y + d.y;
+
+            if (neighbouri >= 0 && neighbouri < designGridHeight && neighbourj >= 0 && neighbourj < designGridWidth)
+            {
+                if (tempGrid[neighbouri][neighbourj] && !visited[neighbouri][neighbourj])
+                {
+                    visited[neighbouri][neighbourj] = true;
+                    q.push(glm::ivec2(neighbouri, neighbourj));
+                    connectedBlocks++;
+                    if(connectedBlocks == nrBlocks)
+                    {
+						// found all blocks and are connected
+                        break;
+					}
+                }
+            }
+        }
+    }
+	return connectedBlocks == nrBlocks;
 }
 
 UIElement* Editor::GetElementUnderMouse(const glm::vec2& mousePos)
 {
-	// check in designGridMeshes
+	// Invert y coordinate
+	float posy = resolution.y - mousePos.y;
+
+	// check in designGridMeshes SolidBlocks
     for (auto& element : designGridMeshes) {
         bool insideX = mousePos.x >= element.position.x && mousePos.x <= (element.position.x + element.width);
-        bool insideY = mousePos.y >= element.position.y && mousePos.y <= (element.position.y + element.height);
-        if (insideX && insideY && element.type != SOLID_BLOCK_IN_GRID)
+        bool insideY = posy >= element.position.y && posy <= (element.position.y + element.height);
+        if (insideX && insideY && element.type == SOLID_BLOCK_IN_GRID)
+        {
+            return &element;
+        }
+    }
+
+	// check in designGridMeshes blue blocks
+    for (auto& element : designGridMeshes) {
+        bool insideX = mousePos.x >= element.position.x && mousePos.x <= (element.position.x + element.width);
+        bool insideY = posy >= element.position.y && posy <= (element.position.y + element.height);
+        if (insideX && insideY)
         {
             return &element;
         }
@@ -199,7 +291,7 @@ UIElement* Editor::GetElementUnderMouse(const glm::vec2& mousePos)
     // check in remainingBlocksMeshes
     for (auto& element : remainingBlocksMeshes) {
         bool insideX = mousePos.x >= element.position.x && mousePos.x <= (element.position.x + element.width);
-        bool insideY = mousePos.y >= element.position.y && mousePos.y <= (element.position.y + element.height);
+        bool insideY = posy >= element.position.y && posy <= (element.position.y + element.height);
         if (insideX && insideY && element.type == START_BUTTON)
         {
             return &element;
@@ -207,7 +299,7 @@ UIElement* Editor::GetElementUnderMouse(const glm::vec2& mousePos)
     }
 
     bool insideX = mousePos.x >= solidBlock.position.x && mousePos.x <= (solidBlock.position.x + solidBlock.width);
-    bool insideY = mousePos.y >= solidBlock.position.y && mousePos.y <= (solidBlock.position.y + solidBlock.height);
+    bool insideY = posy >= solidBlock.position.y && posy <= (solidBlock.position.y + solidBlock.height);
     if (insideX && insideY)
     {
         return &solidBlock;

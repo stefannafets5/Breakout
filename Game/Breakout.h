@@ -47,7 +47,7 @@ namespace breakout
         void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
         void OnWindowResize(int width, int height) override;
 
-        void RenderScene(MeshesID id);
+        void RenderScene(MeshesID id, bool startEnabled);
 
         std::unique_ptr<Editor> editor; // pointer to editor
         GameState currentState;

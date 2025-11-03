@@ -35,7 +35,7 @@ void Breakout::Init()
     editor->GenerateBorderMeshes(500.0f, 5.0f, resolution);
     editor->GenerateDesignGridMeshes(550.0f, 40.0f, 20.0f, 70.0f, 70.0f);
 	editor->GenerateRemainingBlocksMeshes(550.0f, 970.0f, 20.0f, 70.0f, 70.0f);
-	editor->GenerateSolidBlock(215.0f, 500.0f, 72.5f, 72.5f);
+	editor->GenerateSolidBlock(215.0f, 500.0f, 90.0f, 90.0f);
 }
 
 void Breakout::FrameStart()
@@ -44,7 +44,7 @@ void Breakout::FrameStart()
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Breakout::RenderScene(MeshesID id)
+void Breakout::RenderScene(MeshesID id, bool startEnabled)
 {
     if (id == MESH_DESIGN_GRID)
     {
@@ -52,7 +52,13 @@ void Breakout::RenderScene(MeshesID id)
         {
             if (gridElement.visible)
             {
-                RenderMesh2D(gridElement.mesh, glm::mat3(1), Colors::BLUE);
+                if (gridElement.type == BlockID::SOLID_BLOCK_IN_GRID) {
+                    RenderMesh2D(gridElement.mesh, glm::mat3(1), Colors::GRAY);
+                }
+                else
+                {
+                    RenderMesh2D(gridElement.mesh, glm::mat3(1), Colors::BLUE);
+                }
             }
         }
     }
@@ -69,7 +75,14 @@ void Breakout::RenderScene(MeshesID id)
         {
             if (block.visible)
             {
-                RenderMesh2D(block.mesh, glm::mat3(1), Colors::GREEN);
+                if (block.type == BlockID::START_BUTTON && !startEnabled)
+                {
+                    RenderMesh2D(block.mesh, glm::mat3(1), Colors::RED);
+                }
+                else
+                {
+                    RenderMesh2D(block.mesh, glm::mat3(1), Colors::GREEN);
+                }
             }
         }
     }
@@ -89,11 +102,12 @@ void Breakout::RenderScene(MeshesID id)
 void Breakout::Update(float deltaTimeSeconds)
 {
     glViewport(0, 0, window->props.resolution.x, window->props.resolution.y);
-    RenderScene(MESH_BORDER);
-	RenderScene(MESH_DESIGN_GRID);
-	RenderScene(MESH_REMAINING_BLOCKS);
-	RenderScene(MESH_SOLID_BLOCK);
-	RenderScene(MESH_DRAGGED_BLOCK);
+    RenderScene(MESH_BORDER, false);
+	RenderScene(MESH_DESIGN_GRID, false);
+	RenderScene(MESH_SOLID_BLOCK, false);
+	RenderScene(MESH_DRAGGED_BLOCK, false);
+	bool canStart = editor->CheckBlocksConnection();
+    RenderScene(MESH_REMAINING_BLOCKS, canStart);
 }
 
 void Breakout::FrameEnd()
@@ -128,15 +142,23 @@ void Breakout::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 void Breakout::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
     
-    if (button != 1) return;
-    editor->StartDraggingSolidBlock(glm::vec2(mouseX, mouseY));
+    if (button == 1)
+    {
+        editor->StartDraggingSolidBlock(glm::vec2(mouseX, mouseY));
+    }
+    else if (button == 2)
+    {
+        editor->RemoveSolidBlock(glm::vec2(mouseX, mouseY));
+    }
 }
 
 
 void Breakout::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
 {
-    if (button != 1) return;
-    editor->ReleaseSolidBlock(glm::vec2(mouseX, mouseY));
+    if (button == 1)
+    {
+        editor->ReleaseSolidBlock(glm::vec2(mouseX, mouseY));
+    }
 }
 
 

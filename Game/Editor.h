@@ -29,6 +29,7 @@ namespace breakout
 		BlockID type;
 		bool visible = true;
         int number = 0;
+        glm::ivec2 matrixPos = glm::ivec2(-1, -1);
     };
 
     class Editor
@@ -38,13 +39,7 @@ namespace breakout
         ~Editor();
 
         void Init(const glm::vec2& resolution, int designGridWidth, int designGridHeight);
-        void Update(float deltaTimeSeconds, const glm::vec2& mouseWorldPos);
-        void OnMouseMove(const glm::vec2& mouseWorldPos);
-        void OnMouseBtnPress(const glm::vec2& mouseWorldPos, int button);
-        void OnMouseBtnRelease(int button);
-        void OnWindowResize(const glm::vec2& newResolution);
-        bool IsGameStarting() const;
-        UIElement GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type,  Mesh* mesh, bool visible, int number);
+        UIElement GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type,  Mesh* mesh, bool visible, int number, glm::ivec2& matrixPos);
         UIElement GenerateSolidBlock(float xOffset, float yOffset, float width, float height);
         std::vector<UIElement> GenerateDesignGridMeshes(float xOffset, float yOffset, float spaceBetweenCells, float width, float height);
         std::vector<UIElement> GenerateRemainingBlocksMeshes(float xOffset, float yOffset, float spaceBetweenCells, float width, float height);
@@ -52,6 +47,8 @@ namespace breakout
         void StartDraggingSolidBlock(const glm::vec2& mousePos);
         void DragSolidBlock(const glm::vec2& mousePos);
         void ReleaseSolidBlock(const glm::vec2& mousePos);
+        void RemoveSolidBlock(const glm::vec2& mousePos);
+        bool CheckBlocksConnection();
         std::vector<UIElement> designGridMeshes;
         std::vector<UIElement> remainingBlocksMeshes;
         std::vector<Mesh*> borderMeshes;
@@ -62,7 +59,6 @@ namespace breakout
     private:
 
         glm::ivec2 GetGridCellFromPos(const glm::vec2& worldPos) const;
-        bool CheckCollision(const UIElement& target, const UIElement& other) const;
         UIElement* GetElementUnderMouse(const glm::vec2& mousePos);
 
     private:
@@ -74,7 +70,6 @@ namespace breakout
         glm::vec2 mouseWorldPos;
         glm::vec2 resolution;
         int currentBlocks;
-
-        bool startGamePressed;
+        bool canStartGame = true;
     };
 }
