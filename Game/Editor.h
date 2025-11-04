@@ -48,6 +48,7 @@ namespace breakout
         void DragSolidBlock(const glm::vec2& mousePos);
         void ReleaseSolidBlock(const glm::vec2& mousePos);
         void RemoveSolidBlock(const glm::vec2& mousePos);
+        bool CheckStartButtonClicked(const glm::vec2& mousePos);
         bool CheckBlocksConnection();
         std::vector<UIElement> designGridMeshes;
         std::vector<UIElement> remainingBlocksMeshes;
@@ -55,6 +56,7 @@ namespace breakout
         UIElement solidBlock;
         UIElement* draggedBlock = nullptr;
         bool isDraggingSolidBlock = false;
+        std::vector<std::vector<bool>> designedShip;
 
     private:
 
@@ -62,7 +64,6 @@ namespace breakout
         UIElement* GetElementUnderMouse(const glm::vec2& mousePos);
 
     private:
-        std::vector<std::vector<BlockID>> designGridData;
         int designGridWidth, designGridHeight;
         glm::vec2 designGridBottomLeft;
 

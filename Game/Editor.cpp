@@ -23,7 +23,6 @@ void Editor::Init(const glm::vec2& resolution, int gridWidth, int gridHeight)
     designGridHeight = gridHeight;
 	heldBlockType = BlockID::NONE;
 	currentBlocks = 0;
-    designGridData.resize(designGridHeight, std::vector<BlockID>(designGridWidth, BlockID::NONE));
 }
 
 UIElement Editor::GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type, Mesh* mesh, bool visible, int number, glm::ivec2& matrixPos)
@@ -52,7 +51,6 @@ std::vector<UIElement> Editor::GenerateDesignGridMeshes(float xOffset, float yOf
     {
         for (int j = 0; j < designGridWidth; j++)
         {
-            designGridData[i][j] = BlockID::NONE;
             glm::vec3 pos(designGridBottomLeft.x + xOffset + j * xSpace,designGridBottomLeft.y + yOffset + i * ySpace, 0);
             std::string name = "designGrid_block_" + std::to_string(j) + "_" + std::to_string(i);
 
@@ -209,6 +207,7 @@ bool Editor::CheckBlocksConnection()
 	// 1 block is connected
     if (nrBlocks == 1)
     {
+		designedShip = tempGrid;
         return true;
     }
 
@@ -260,7 +259,22 @@ bool Editor::CheckBlocksConnection()
             }
         }
     }
-	return connectedBlocks == nrBlocks;
+    if (connectedBlocks == nrBlocks)
+    {
+        designedShip = tempGrid;
+        return true;
+    }
+	return false;
+}
+
+bool Editor::CheckStartButtonClicked(const glm::vec2& mousePos)
+{
+    UIElement* element = GetElementUnderMouse(mousePos);
+    if (element && element->type == START_BUTTON)
+    {
+        return true;
+    }
+    return false;
 }
 
 UIElement* Editor::GetElementUnderMouse(const glm::vec2& mousePos)
