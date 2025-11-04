@@ -2,7 +2,7 @@
 
 namespace MeshFactory
 {
-    Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float width, float height, bool fill)
+    Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float width, float height)
     {
         glm::vec3 corner = leftBottomCorner;
 
@@ -15,46 +15,14 @@ namespace MeshFactory
         };
 
         Mesh* square = new Mesh(name);
-        std::vector<unsigned int> indices = { 0, 1, 2, 3 };
-
-        if (!fill)
-        {
-            square->SetDrawMode(GL_LINE_LOOP);
-        }
-        else
-        {
-            indices = { 0, 1, 2,
-                        0, 2, 3 };
-        }
+        std::vector<unsigned int> indices = { 0, 1, 2,
+                                              0, 2, 3 };
 
         square->InitFromData(vertices, indices);
         return square;
     }
 
-    Mesh* CreateTriangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, bool fill)
-    {
-        glm::vec3 corner = leftBottomCorner;
-
-        std::vector<VertexFormat> vertices =
-        {
-            VertexFormat(corner, color),
-            VertexFormat(corner + glm::vec3(length, 0, 0), color),
-            VertexFormat(corner + glm::vec3(length / 2, length, 0), color)
-        };
-
-        Mesh* triangle = new Mesh(name);
-        std::vector<unsigned int> indices = { 0, 1, 2 };
-
-        if (!fill)
-        {
-            triangle->SetDrawMode(GL_LINE_LOOP);
-        }
-
-        triangle->InitFromData(vertices, indices);
-        return triangle;
-    }
-
-    Mesh* MeshFactory::CreateStartButton(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float width, float height, bool fill)
+    Mesh* MeshFactory::CreateStartButton(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float width, float height)
     {
         glm::vec3 botl = leftBottomCorner;
         glm::vec3 botr = leftBottomCorner + glm::vec3(width, 0, 0);
@@ -73,18 +41,10 @@ namespace MeshFactory
 
         Mesh* startButton = new Mesh(name);
         
-        std::vector<unsigned int> indices = { 0, 1, 3, 4, 0 };
+        std::vector<unsigned int> indices = { 0, 1, 2,
+                                              0, 2, 4,
+                                              4, 2, 3 };
 
-        if (!fill)
-        {
-            startButton->SetDrawMode(GL_LINE_LOOP);
-        }
-        else
-        {
-            indices = { 0, 1, 2,
-                        0, 2, 4,
-                        4, 2, 3 };
-        }
         startButton->InitFromData(vertices, indices);
 
         return startButton;

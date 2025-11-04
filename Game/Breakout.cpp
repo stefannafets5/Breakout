@@ -5,6 +5,7 @@
 #include <vector>
 #include <string>
 #include <iostream>
+#include <algorithm>
 
 using namespace std;
 using namespace breakout;
@@ -178,6 +179,16 @@ void Breakout::Update(float deltaTimeSeconds)
         RenderGameScene(ORANGE_BRICK);
 		RenderGameScene(YELLOW_BRICK);
 		RenderGameScene(BLUE_BRICK);
+
+		// move player and restrict within screen bounds
+        if (window->KeyHold(GLFW_KEY_LEFT))
+        {
+            player = GeneratePlayer(false, glm::vec2(max(0.0f - leftPlayerColumn * playerShipBlockWidth, bottomLeft.x - playerSpeed), 50));
+        }
+        else if (window->KeyHold(GLFW_KEY_RIGHT)) 
+        {
+            player = GeneratePlayer(false, glm::vec2(min(1920.0f - (playerShipWidth + leftPlayerColumn) * playerShipBlockWidth, bottomLeft.x + playerSpeed), 50));
+        }
 	}
     else
     {
@@ -211,7 +222,7 @@ std::vector<GameUIElement> Breakout::GenerateBricksGrid(float xOffset, float yOf
             glm::vec3 pos(xOffset + j * xSpace, yOffset + i * ySpace, z);
             std::string name = "brick_" + std::to_string(j) + "_" + std::to_string(i);
 
-            Mesh* block = MeshFactory::CreateRectangle(name, pos, color, width, height, true);
+            Mesh* block = MeshFactory::CreateRectangle(name, pos, color, width, height);
             GameUIElement element = GenerateGameUIElement(glm::vec2(pos.x, pos.y), width, height, blockID, block, true, glm::ivec2(i, j));
             bricks.push_back(element);
         }
@@ -238,7 +249,7 @@ void Breakout::StartGame()
     payerLives = 3;
     score = 0;
     // DE PUS INAPOI 12 DIN FIECARE
-	player = GeneratePlayer();
+	player = GeneratePlayer(true, glm::vec2(0, 0));
     purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 8, 6, Colors::PURPLE);
     grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 9, 6, Colors::GRAY);
 	orangeBricks = GenerateBricksGrid(0.0f, 500.0f,2.0f, 158.1f, 80.0f, 10, 6, Colors::ORANGE);
@@ -246,30 +257,50 @@ void Breakout::StartGame()
 	blueBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::BLUE);
 }
 
-GameUIElement Breakout::GeneratePlayer()
+GameUIElement Breakout::GeneratePlayer(bool center, glm::vec2 botLeft)
 {
-	
+    if (botLeft == glm::vec2(0, 0))
+    {
+        botLeft = glm::vec2(810, 50);
+    }
     int rows = (int)editor->designedShip.size();
     int cols = (int)editor->designedShip[0].size();
-    // Find the width of the designed ship in cells in order to center it
-    /*int minCol = cols, maxCol = -1;
-    for (int i = 0; i < rows; i++)
-    {
-        for (int j = 0; j < cols; j++)
-        {
-            if (editor->designedShip[i][j])
-            {
-                if (j < minCol) minCol = j;
-                if (j > maxCol) maxCol = j;
-            }
-        }
-    }
-    int shipWidthCells = (maxCol - minCol) + 1;*/
-
     float blockWidth = 20.0f;
     float blockHeight = 20.0f;
-    float spacing = 2.0f;
-    glm::vec2 bottomLeft(810, 50);
+    float spacing = 0.0f;
+
+    if (center)
+    {
+        // Find the width of the designed ship in cells in order to center it
+        int minCol = cols, maxCol = -1, minrow = rows, maxrow = -1;
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < cols; j++)
+            {
+                if (editor->designedShip[i][j])
+                {
+                    if (j < minCol) minCol = j;
+                    if (j > maxCol) maxCol = j;
+					if (i < minrow) minrow = i;
+					if (i > maxrow) maxrow = i;
+                }
+            }
+        }
+		leftPlayerColumn = minCol;
+        playerShipWidth = (maxCol - minCol) + 1;
+		int playerShipHeight = (maxrow - minrow) + 1;
+        // Center the ship horizontally
+        float center = minCol + (playerShipWidth / 2.0f);
+        botLeft = glm::vec2(960 - center * blockWidth, 50);
+
+        // de bagat si offsetul care e fata de stanga matricei si de lungimea navei
+		playerBox = AABB();
+        playerBox.min = bottomLeft;
+        playerBox.max = bottomLeft + glm::vec2(
+            playerShipWidth * blockWidth + (playerShipWidth - 1) * spacing,
+            playerShipHeight * blockHeight + (playerShipHeight - 1) * spacing
+        );
+    }
     std::vector<VertexFormat> vertices;
     std::vector<unsigned int> indices;
     unsigned int indexOffset = 0;
@@ -281,10 +312,7 @@ GameUIElement Breakout::GeneratePlayer()
         {
             if (editor->designedShip[i][j])
             {
-                glm::vec3 blockPos(
-                    bottomLeft.x + j * (blockWidth + spacing),
-                    bottomLeft.y + i * (blockHeight + spacing),
-                    0);
+                glm::vec3 blockPos(botLeft.x + j * (blockWidth + spacing), botLeft.y + i * (blockHeight + spacing), 0);
 
                 vertices.push_back(VertexFormat(blockPos, Colors::GRAY));
                 vertices.push_back(VertexFormat(blockPos + glm::vec3(blockWidth, 0, 0), Colors::GRAY));
@@ -306,40 +334,15 @@ GameUIElement Breakout::GeneratePlayer()
 
     Mesh* playerMesh = new Mesh("player_ship");
     playerMesh->InitFromData(vertices, indices);
-
-    GameUIElement player;
-    player.mesh = playerMesh;
-    player.width = cols * blockWidth + (cols - 1) * spacing;
-    player.height = rows * blockHeight + (rows - 1) * spacing;
-    player.position = bottomLeft;
-    player.type = GameBlockID::PLAYER;
-
+    player = GenerateGameUIElement(botLeft, cols * blockWidth, rows * blockHeight, GameBlockID::PLAYER, playerMesh, true, glm::ivec2(0, 0));
+	bottomLeft = botLeft;
     return player;
 }
-
-void Breakout::OnInputUpdate(float deltaTime, int mods)
-{
-    
-}
-
-
-void Breakout::OnKeyPress(int key, int mods)
-{
-    
-}
-
-
-void Breakout::OnKeyRelease(int key, int mods)
-{
-    // Add key release event
-}
-
 
 void Breakout::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 {
     editor->DragSolidBlock(glm::vec2(mouseX, mouseY));
 }
-
 
 void Breakout::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
@@ -359,7 +362,6 @@ void Breakout::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
     }
 }
 
-
 void Breakout::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
 {
     if (button == 1)
@@ -367,12 +369,6 @@ void Breakout::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
         editor->ReleaseSolidBlock(glm::vec2(mouseX, mouseY));
     }
 }
-
-
-void Breakout::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY)
-{
-}
-
 
 void Breakout::OnWindowResize(int width, int height)
 {

@@ -4,9 +4,8 @@
 
 namespace MeshFactory
 {
-	Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, float height, bool fill = true);
-    Mesh* CreateStartButton(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, float height, bool fill = true);
-	Mesh* CreateTriangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, bool fill = true);
+	Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, float height);
+    Mesh* CreateStartButton(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, float height);
 
     inline glm::mat3 Translate(float translateX, float translateY)
     {

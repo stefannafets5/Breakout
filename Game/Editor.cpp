@@ -54,7 +54,7 @@ std::vector<UIElement> Editor::GenerateDesignGridMeshes(float xOffset, float yOf
             glm::vec3 pos(designGridBottomLeft.x + xOffset + j * xSpace,designGridBottomLeft.y + yOffset + i * ySpace, 0);
             std::string name = "designGrid_block_" + std::to_string(j) + "_" + std::to_string(i);
 
-            Mesh* block = MeshFactory::CreateRectangle(name, pos, Colors::BLUE, width, height, true);
+            Mesh* block = MeshFactory::CreateRectangle(name, pos, Colors::BLUE, width, height);
 			UIElement element = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::NONE, block, true, 0, glm::ivec2 (i, j));
             designGridMeshes.push_back(element);
         }
@@ -70,11 +70,11 @@ std::vector<Mesh*> Editor::GenerateBorderMeshes(float leftBarWidth ,float border
     float height = static_cast<float>(resolution.y);
 
 	// Generate borders
-    borderMeshes.push_back(MeshFactory::CreateRectangle("bottom_border", glm::vec3(0, 0, 0), Colors::RED, width, borderThickness, true));
-    borderMeshes.push_back(MeshFactory::CreateRectangle("top_border", glm::vec3(0, height - borderThickness, 0), Colors::RED, width, borderThickness, true));
-    borderMeshes.push_back(MeshFactory::CreateRectangle("left_border", glm::vec3(0, 0, 0), Colors::RED, borderThickness, height, true));
-    borderMeshes.push_back(MeshFactory::CreateRectangle("right_border", glm::vec3(width - borderThickness, 0, 0), Colors::RED, borderThickness, height, true));
-    borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_border", glm::vec3(leftBarWidth, 0, 0), Colors::RED, borderThickness, height, true));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("bottom_border", glm::vec3(0, 0, 0), Colors::RED, width, borderThickness));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("top_border", glm::vec3(0, height - borderThickness, 0), Colors::RED, width, borderThickness));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("left_border", glm::vec3(0, 0, 0), Colors::RED, borderThickness, height));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("right_border", glm::vec3(width - borderThickness, 0, 0), Colors::RED, borderThickness, height));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_border", glm::vec3(leftBarWidth, 0, 0), Colors::RED, borderThickness, height));
 
     return borderMeshes;
 }
@@ -91,7 +91,7 @@ std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, floa
         glm::vec3 pos(designGridBottomLeft.x + xOffset + i * xSpace, designGridBottomLeft.y + yOffset, 0);
         std::string name = "green_block_" + std::to_string(i);
 
-        Mesh* block = MeshFactory::CreateRectangle(name, pos, Colors::GREEN, width, height, true);
+        Mesh* block = MeshFactory::CreateRectangle(name, pos, Colors::GREEN, width, height);
 		UIElement element = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::REMAINING_BLOCK, block, true, i + 1, glm::ivec2(-1, -1));
         remainingBlocksMeshes.push_back(element);
     }
@@ -100,7 +100,7 @@ std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, floa
     float buttonY = designGridBottomLeft.y + yOffset;
 
 	// Generate start button
-    Mesh* startButton = MeshFactory::CreateStartButton("start_button", glm::vec3(buttonX, buttonY, 0), Colors::GREEN, width, height, true);
+    Mesh* startButton = MeshFactory::CreateStartButton("start_button", glm::vec3(buttonX, buttonY, 0), Colors::GREEN, width, height);
 	UIElement startButtonElement = GenerateUIElement("start_button", glm::vec2(buttonX, buttonY), width, height, BlockID::START_BUTTON, startButton, true, 0 , glm::ivec2(-1, -1));
     remainingBlocksMeshes.push_back(startButtonElement);
 
@@ -111,7 +111,7 @@ UIElement Editor::GenerateSolidBlock(float xOffset, float yOffset, float width, 
 {
     glm::vec3 pos(designGridBottomLeft.x + xOffset, designGridBottomLeft.y + yOffset, 0);
     std::string name = "Solid_block";
-    Mesh* mesh = MeshFactory::CreateRectangle(name, pos, Colors::GRAY, width, height, true);
+    Mesh* mesh = MeshFactory::CreateRectangle(name, pos, Colors::GRAY, width, height);
     solidBlock = GenerateUIElement(name, glm::vec2(pos.x, pos.y), width, height, BlockID::SOLID_BLOCK, mesh, true, 0, glm::ivec2(-1, -1));
 	return solidBlock;
 }
@@ -126,7 +126,7 @@ void Editor::StartDraggingSolidBlock(const glm::vec2& mousePos)
 		draggedBlock->type = SOLID_BLOCK_IN_GRID;
 		draggedBlock->name = "dragged_solid_block_" + std::to_string(solidBlock.position.x) + "_" + std::to_string(solidBlock.position.y);
         draggedBlock->position = glm::vec2(mousePos.x - draggedBlock->width / 2, resolution.y - mousePos.y - draggedBlock->height / 2);
-        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
+        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height);
         isDraggingSolidBlock = true;
     }
 }
@@ -136,7 +136,7 @@ void Editor::DragSolidBlock(const glm::vec2& mousePos)
     if (isDraggingSolidBlock && draggedBlock)
     {
         draggedBlock->position = glm::vec2(mousePos.x - draggedBlock->width / 2, resolution.y - mousePos.y - draggedBlock->height / 2);
-        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
+        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x, draggedBlock->position.y, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height);
     }
 }
 
@@ -150,7 +150,7 @@ void Editor::ReleaseSolidBlock(const glm::vec2& mousePos)
     {
         draggedBlock->position = element->position;
         draggedBlock->matrixPos = element->matrixPos;
-        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x - 10.0f, draggedBlock->position.y - 10.0f, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height, true);
+        draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x - 10.0f, draggedBlock->position.y - 10.0f, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height);
         designGridMeshes.push_back(*draggedBlock);
         remainingBlocksMeshes[MAX_BLOCKS - currentBlocks - 1].visible = false;
         currentBlocks++;

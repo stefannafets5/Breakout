@@ -39,6 +39,11 @@ namespace breakout
         glm::ivec2 matrixPos = glm::ivec2(-1, -1);
     };
 
+    struct AABB {
+        glm::vec2 min;
+        glm::vec2 max;
+    };
+
     class Breakout : public gfxc::SimpleScene
     {
     public:
@@ -51,20 +56,15 @@ namespace breakout
     private:
         void FrameStart() override;
         void Update(float deltaTimeSeconds) override;
-
-        void OnInputUpdate(float deltaTime, int mods) override;
-        void OnKeyPress(int key, int mods) override;
-        void OnKeyRelease(int key, int mods) override;
         void OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) override;
         void OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) override;
         void OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) override;
-        void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
         void OnWindowResize(int width, int height) override;
 
         void RenderEditorScene(MeshesID id, bool startEnabled);
         std::vector<GameUIElement> GenerateBricksGrid(float xOffset, float yOffset, float spaceBetweenCells, float width, float height, int gridWidth, int gridHeight, glm::vec3 color);
         GameUIElement GenerateGameUIElement(glm::vec2& position, float width, float height, GameBlockID type, Mesh* mesh, bool visible, glm::ivec2& matrixPos);
-        GameUIElement GeneratePlayer();
+        GameUIElement GeneratePlayer(bool center, glm::vec2 bottomLeft);
         GameUIElement GenerateBall();
         void RenderGameScene(GameBlockID id);
 
@@ -82,6 +82,12 @@ namespace breakout
         bool gameStarted = false;
         int payerLives = 3;
         int score = 0;
+		int playerSpeed = 10;
+        int playerShipWidth = 1;
+        int playerShipBlockWidth = 20;
+		int leftPlayerColumn = 0;
+		glm::vec2 bottomLeft;
+		AABB playerBox;
 
         void StartGame();
         void InitGame();
