@@ -112,6 +112,10 @@ void Breakout::RenderGameScene(GameBlockID id)
     {
         RenderMesh2D(player.mesh, glm::mat3(1), Colors::GRAY);
 	}
+    else if (id == BALL)
+    {
+        RenderMesh2D(ball.mesh, glm::mat3(1), Colors::WHITE);
+    }
     else if (id == PURPLE_BRICK)
     {
         for (auto brick : purpleBricks)
@@ -174,6 +178,7 @@ void Breakout::Update(float deltaTimeSeconds)
         textRenderer->RenderText(scoreText, 30, 20, 1, Colors::WHITE);
         textRenderer->RenderText(livesText, 1650, 20, 1, Colors::WHITE);
         RenderGameScene(PLAYER);
+		RenderGameScene(BALL);
         RenderGameScene(PURPLE_BRICK);
 		RenderGameScene(GRAY_BRICK);
         RenderGameScene(ORANGE_BRICK);
@@ -183,11 +188,11 @@ void Breakout::Update(float deltaTimeSeconds)
 		// move player and restrict within screen bounds
         if (window->KeyHold(GLFW_KEY_LEFT))
         {
-            player = GeneratePlayer(false, glm::vec2(max(0.0f - leftPlayerColumn * playerShipBlockWidth, bottomLeft.x - playerSpeed), 50));
+            player = GeneratePlayer(false, glm::vec2(max(0.0f, playerBox.min.x - playerSpeed), 50));
         }
         else if (window->KeyHold(GLFW_KEY_RIGHT)) 
         {
-            player = GeneratePlayer(false, glm::vec2(min(1920.0f - (playerShipWidth + leftPlayerColumn) * playerShipBlockWidth, bottomLeft.x + playerSpeed), 50));
+            player = GeneratePlayer(false, glm::vec2(min(1920.0f - playerBox.max.x + playerBox.min.x, playerBox.min.x + playerSpeed), 50));
         }
 	}
     else
@@ -250,6 +255,7 @@ void Breakout::StartGame()
     score = 0;
     // DE PUS INAPOI 12 DIN FIECARE
 	player = GeneratePlayer(true, glm::vec2(0, 0));
+	ball = GenerateBall(true, glm::vec2(0, 0));
     purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 8, 6, Colors::PURPLE);
     grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 9, 6, Colors::GRAY);
 	orangeBricks = GenerateBricksGrid(0.0f, 500.0f,2.0f, 158.1f, 80.0f, 10, 6, Colors::ORANGE);
@@ -259,84 +265,71 @@ void Breakout::StartGame()
 
 GameUIElement Breakout::GeneratePlayer(bool center, glm::vec2 botLeft)
 {
-    if (botLeft == glm::vec2(0, 0))
-    {
-        botLeft = glm::vec2(810, 50);
-    }
-    int rows = (int)editor->designedShip.size();
-    int cols = (int)editor->designedShip[0].size();
     float blockWidth = 20.0f;
     float blockHeight = 20.0f;
-    float spacing = 0.0f;
 
-    if (center)
-    {
-        // Find the width of the designed ship in cells in order to center it
-        int minCol = cols, maxCol = -1, minrow = rows, maxrow = -1;
-        for (int i = 0; i < rows; i++)
-        {
-            for (int j = 0; j < cols; j++)
-            {
-                if (editor->designedShip[i][j])
-                {
-                    if (j < minCol) minCol = j;
-                    if (j > maxCol) maxCol = j;
-					if (i < minrow) minrow = i;
-					if (i > maxrow) maxrow = i;
-                }
-            }
-        }
-		leftPlayerColumn = minCol;
-        playerShipWidth = (maxCol - minCol) + 1;
-		int playerShipHeight = (maxrow - minrow) + 1;
-        // Center the ship horizontally
-        float center = minCol + (playerShipWidth / 2.0f);
-        botLeft = glm::vec2(960 - center * blockWidth, 50);
+    int rows = (int)editor->designedShip.size();
+    int cols = (int)editor->designedShip[0].size();
 
-        // de bagat si offsetul care e fata de stanga matricei si de lungimea navei
-		playerBox = AABB();
-        playerBox.min = bottomLeft;
-        playerBox.max = bottomLeft + glm::vec2(
-            playerShipWidth * blockWidth + (playerShipWidth - 1) * spacing,
-            playerShipHeight * blockHeight + (playerShipHeight - 1) * spacing
-        );
-    }
-    std::vector<VertexFormat> vertices;
-    std::vector<unsigned int> indices;
-    unsigned int indexOffset = 0;
-
-	// Generate vertices and indices for the ship at center location
+	// find edges of designed ship
+    int minRow = rows, maxRow = -1, minCol = cols, maxCol = -1;
     for (int i = 0; i < rows; i++)
     {
         for (int j = 0; j < cols; j++)
         {
             if (editor->designedShip[i][j])
             {
-                glm::vec3 blockPos(botLeft.x + j * (blockWidth + spacing), botLeft.y + i * (blockHeight + spacing), 0);
-
-                vertices.push_back(VertexFormat(blockPos, Colors::GRAY));
-                vertices.push_back(VertexFormat(blockPos + glm::vec3(blockWidth, 0, 0), Colors::GRAY));
-                vertices.push_back(VertexFormat(blockPos + glm::vec3(blockWidth, blockHeight, 0), Colors::GRAY));
-                vertices.push_back(VertexFormat(blockPos + glm::vec3(0, blockHeight, 0), Colors::GRAY));
-
-                indices.push_back(indexOffset);
-                indices.push_back(indexOffset + 1);
-                indices.push_back(indexOffset + 2);
-
-                indices.push_back(indexOffset);
-                indices.push_back(indexOffset + 2);
-                indices.push_back(indexOffset + 3);
-
-                indexOffset += 4;
+                if (i < minRow) minRow = i;
+                if (i > maxRow) maxRow = i;
+                if (j < minCol) minCol = j;
+                if (j > maxCol) maxCol = j;
             }
         }
     }
 
-    Mesh* playerMesh = new Mesh("player_ship");
-    playerMesh->InitFromData(vertices, indices);
-    player = GenerateGameUIElement(botLeft, cols * blockWidth, rows * blockHeight, GameBlockID::PLAYER, playerMesh, true, glm::ivec2(0, 0));
-	bottomLeft = botLeft;
+    int playerShipWidth = (maxCol - minCol + 1);
+    int playerShipHeight = (maxRow - minRow + 1);
+
+    float shipPixelWidth = playerShipWidth * blockWidth;
+    float shipPixelHeight = playerShipHeight * blockHeight;
+
+    if (center)
+    {
+        float screenCenterX = window->props.resolution.x / 2.0f;
+        float shipCenterOffset = shipPixelWidth / 2.0f;
+        botLeft = glm::vec2(screenCenterX - shipCenterOffset, 50.0f);
+    }
+    else if (botLeft == glm::vec2(0, 0))
+    {
+        botLeft = glm::vec2(810, 50);
+    }
+
+    playerBox.min = botLeft;
+    playerBox.max = botLeft + glm::vec2(shipPixelWidth, shipPixelHeight);
+
+    std::string name = "player_ship";
+    Mesh* playerMesh = MeshFactory::CreateRectangle(name, glm::vec3(botLeft.x, botLeft.y, 0.0f), Colors::GRAY, shipPixelWidth, shipPixelHeight);
+    player = GenerateGameUIElement(botLeft, shipPixelWidth, shipPixelHeight, GameBlockID::PLAYER, playerMesh, true, glm::ivec2(0, 0));
     return player;
+}
+
+GameUIElement Breakout::GenerateBall(bool center, glm::vec2 bottomLeft)
+{
+    float ballRadius = 10.0f;
+
+    if (center)
+    {
+        glm::vec2 playerCenter = (playerBox.min + playerBox.max) * 0.5f;
+        bottomLeft = glm::vec2(playerCenter.x - ballRadius, playerBox.max.y + 2.0f);
+    }
+
+    Mesh* ballMesh = MeshFactory::CreateCircle("ball", glm::vec3(bottomLeft, 0), Colors::WHITE, ballRadius, 40);
+    GameUIElement ball = GenerateGameUIElement(bottomLeft, ballRadius * 2.0f, ballRadius * 2.0f, GameBlockID::BALL, ballMesh, true, glm::ivec2(0, 0));
+
+    ballBox.min = bottomLeft;
+    ballBox.max = bottomLeft + glm::vec2(ballRadius * 2.0f);
+
+    return ball;
 }
 
 void Breakout::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)

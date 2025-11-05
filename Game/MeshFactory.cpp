@@ -49,4 +49,34 @@ namespace MeshFactory
 
         return startButton;
     }
+
+    Mesh* CreateCircle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float radius, int segments = 40)
+    {
+        std::vector<VertexFormat> vertices;
+        std::vector<unsigned int> indices;
+
+        glm::vec3 center = leftBottomCorner + glm::vec3(radius, radius, 0);
+        vertices.push_back(VertexFormat(center, color));
+
+		// add vertices around the center
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = i * 2.0f * M_PI / segments;
+            float x = center.x + radius * cos(angle);
+            float y = center.y + radius * sin(angle);
+            vertices.push_back(VertexFormat(glm::vec3(x, y, 0), color));
+        }
+
+        // make a lot of triangles
+        for (int i = 1; i <= segments; i++)
+        {
+            indices.push_back(0);
+            indices.push_back(i);
+            indices.push_back(i + 1);
+        }
+
+        Mesh* circle = new Mesh(name);
+        circle->InitFromData(vertices, indices);
+        return circle;
+    }
 }

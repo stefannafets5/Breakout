@@ -6,6 +6,7 @@ namespace MeshFactory
 {
 	Mesh* CreateRectangle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, float height);
     Mesh* CreateStartButton(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float length, float height);
+    Mesh* CreateCircle(const std::string& name, glm::vec3 leftBottomCorner, glm::vec3 color, float radius, int segments);
 
     inline glm::mat3 Translate(float translateX, float translateY)
     {

@@ -65,7 +65,7 @@ namespace breakout
         std::vector<GameUIElement> GenerateBricksGrid(float xOffset, float yOffset, float spaceBetweenCells, float width, float height, int gridWidth, int gridHeight, glm::vec3 color);
         GameUIElement GenerateGameUIElement(glm::vec2& position, float width, float height, GameBlockID type, Mesh* mesh, bool visible, glm::ivec2& matrixPos);
         GameUIElement GeneratePlayer(bool center, glm::vec2 bottomLeft);
-        GameUIElement GenerateBall();
+        GameUIElement GenerateBall(bool center, glm::vec2 bottomLeft);
         void RenderGameScene(GameBlockID id);
 
 		gfxc::TextRenderer* textRenderer;
@@ -83,11 +83,8 @@ namespace breakout
         int payerLives = 3;
         int score = 0;
 		int playerSpeed = 10;
-        int playerShipWidth = 1;
         int playerShipBlockWidth = 20;
-		int leftPlayerColumn = 0;
-		glm::vec2 bottomLeft;
-		AABB playerBox;
+		AABB playerBox, ballBox;
 
         void StartGame();
         void InitGame();
