@@ -185,15 +185,27 @@ void Breakout::Update(float deltaTimeSeconds)
 		RenderGameScene(YELLOW_BRICK);
 		RenderGameScene(BLUE_BRICK);
 
-		// move player and restrict within screen bounds
+		// move player and (maybe) ball and restrict within screen bounds
         if (window->KeyHold(GLFW_KEY_LEFT))
         {
+            if (!spacePressed)
+            {
+				ball = GenerateBall(false, glm::vec2(max(0.0f, ballBox.min.x - playerSpeed), ballBox.min.y));
+            }
             player = GeneratePlayer(false, glm::vec2(max(0.0f, playerBox.min.x - playerSpeed), 50));
         }
         else if (window->KeyHold(GLFW_KEY_RIGHT)) 
         {
+            if (!spacePressed)
+            {
+                ball = GenerateBall(false, glm::vec2(min(1920.0f - ballBox.max.x + ballBox.min.x, ballBox.min.x + playerSpeed), ballBox.min.y));
+            }
             player = GeneratePlayer(false, glm::vec2(min(1920.0f - playerBox.max.x + playerBox.min.x, playerBox.min.x + playerSpeed), 50));
         }
+        if (spacePressed)
+        {
+            ball = MoveBall();
+		}
 	}
     else
     {
@@ -251,6 +263,7 @@ GameUIElement Breakout::GenerateGameUIElement(glm::vec2& position, float width, 
 void Breakout::StartGame()
 {
     gameStarted = true;
+	spacePressed = false;
     payerLives = 3;
     score = 0;
     // DE PUS INAPOI 12 DIN FIECARE
@@ -330,6 +343,24 @@ GameUIElement Breakout::GenerateBall(bool center, glm::vec2 bottomLeft)
     ballBox.max = bottomLeft + glm::vec2(ballRadius * 2.0f);
 
     return ball;
+}
+
+GameUIElement Breakout::MoveBall()
+{
+    
+}
+
+GameUIElement Breakout::CheckBallColision()
+{
+    
+}
+
+void Breakout::OnKeyPress(int key, int mods)
+{
+    if (key == GLFW_KEY_SPACE && gameStarted)
+    {
+        spacePressed = true;
+    }
 }
 
 void Breakout::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)

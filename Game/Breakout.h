@@ -56,6 +56,7 @@ namespace breakout
     private:
         void FrameStart() override;
         void Update(float deltaTimeSeconds) override;
+        void OnKeyPress(int key, int mods) override;
         void OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) override;
         void OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) override;
         void OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) override;
@@ -66,6 +67,8 @@ namespace breakout
         GameUIElement GenerateGameUIElement(glm::vec2& position, float width, float height, GameBlockID type, Mesh* mesh, bool visible, glm::ivec2& matrixPos);
         GameUIElement GeneratePlayer(bool center, glm::vec2 bottomLeft);
         GameUIElement GenerateBall(bool center, glm::vec2 bottomLeft);
+        GameUIElement CheckBallColision();
+        GameUIElement MoveBall();
         void RenderGameScene(GameBlockID id);
 
 		gfxc::TextRenderer* textRenderer;
@@ -80,6 +83,7 @@ namespace breakout
         GameUIElement ball;
         bool canStartGame = false;
         bool gameStarted = false;
+		bool spacePressed = false;
         int payerLives = 3;
         int score = 0;
 		int playerSpeed = 10;
