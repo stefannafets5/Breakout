@@ -40,9 +40,6 @@ void Breakout::Init()
     editor->GenerateDesignGridMeshes(550.0f, 40.0f, 20.0f, 70.0f, 70.0f);
 	editor->GenerateRemainingBlocksMeshes(550.0f, 970.0f, 20.0f, 70.0f, 70.0f);
 	editor->GenerateSolidBlock(215.0f, 500.0f, 90.0f, 90.0f);
-
-    //DE TEST
-    //StartGame();
 }
 
 void Breakout::FrameStart()
@@ -204,7 +201,7 @@ void Breakout::Update(float deltaTimeSeconds)
         }
         if (spacePressed)
         {
-            ball = MoveBall();
+            //ball = MoveBall();
 		}
 	}
     else
@@ -345,15 +342,20 @@ GameUIElement Breakout::GenerateBall(bool center, glm::vec2 bottomLeft)
     return ball;
 }
 
-GameUIElement Breakout::MoveBall()
+GameUIElement Breakout::MoveBall(bool start)
 {
-    
+
+    float angle = glm::radians(45.0f);
+    /*else
+    {
+        angle = 0;
+    }*/
+    int dir = (rand() % 2 == 0) ? 1 : -1;
+    ballDirection.x = dir * ballSpeed * cos(angle);
+    ballDirection.y = ballSpeed * sin(angle);
+    return GameUIElement();
 }
 
-GameUIElement Breakout::CheckBallColision()
-{
-    
-}
 
 void Breakout::OnKeyPress(int key, int mods)
 {
