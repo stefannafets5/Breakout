@@ -67,9 +67,14 @@ namespace breakout
         GameUIElement GenerateGameUIElement(glm::vec2& position, float width, float height, GameBlockID type, Mesh* mesh, bool visible, glm::ivec2& matrixPos);
         GameUIElement GeneratePlayer(bool center, glm::vec2 bottomLeft);
         GameUIElement GenerateBall(bool center, glm::vec2 bottomLeft);
+        bool CheckBrickCollision(GameUIElement brick, glm::vec2 newBallPos);
+		bool CheckAllBricksCollisions(glm::vec2 newBallPos);
         //GameUIElement CheckBallColision();
-        GameUIElement MoveBall(bool start);
+        void MoveBall(bool start, float time);
         void RenderGameScene(GameBlockID id);
+        void StartGame();
+        void PlayerLostLife();
+		bool CheckPlayerCollision(glm::vec2 newBallPos);
 
 		gfxc::TextRenderer* textRenderer;
 		
@@ -90,14 +95,7 @@ namespace breakout
         int playerShipBlockWidth = 20;
 		AABB playerBox, ballBox;
         glm::vec2 ballDirection = glm::vec2(0.0f);
-        float ballSpeed = 20.0f;
-
-        void StartGame();
-        void InitGame();
-		void PlayerLostLife();
-		void SetBallPosition();
-        void UpdateGame(float deltaTimeSeconds);
-        void RenderGame();
+        float ballSpeed = 300.0f;
     };
 }
 

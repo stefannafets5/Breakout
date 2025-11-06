@@ -6,9 +6,12 @@
 #include <string>
 #include <iostream>
 #include <algorithm>
+#include <cmath>
+#define _USE_MATH_DEFINES
 
 using namespace std;
 using namespace breakout;
+
 
 
 Breakout::Breakout()
@@ -201,7 +204,7 @@ void Breakout::Update(float deltaTimeSeconds)
         }
         if (spacePressed)
         {
-            //ball = MoveBall();
+			MoveBall(true, deltaTimeSeconds);
 		}
 	}
     else
@@ -342,26 +345,113 @@ GameUIElement Breakout::GenerateBall(bool center, glm::vec2 bottomLeft)
     return ball;
 }
 
-GameUIElement Breakout::MoveBall(bool start)
+void Breakout::MoveBall(bool start, float time)
 {
+    glm::vec2 newPos = ball.position + ballDirection * time;
 
-    float angle = glm::radians(45.0f);
-    /*else
+	// check for window bounds, bricks and player collisions
+    if (newPos.x <= 0.0f || newPos.x + ball.width >= 1920.0f)
     {
-        angle = 0;
-    }*/
-    int dir = (rand() % 2 == 0) ? 1 : -1;
-    ballDirection.x = dir * ballSpeed * cos(angle);
-    ballDirection.y = ballSpeed * sin(angle);
-    return GameUIElement();
+        ballDirection.x *= -1;
+    }
+    else if (newPos.y + ball.height >= 1080.0f)
+    {
+        ballDirection.y *= -1;
+    }
+    else if (newPos.y <= 0.0f)
+    {
+        PlayerLostLife();
+        return;
+    }
+    else if (CheckAllBricksCollisions(newPos) || CheckPlayerCollision(newPos))
+    {
+        return;
+	}
+
+    ball = GenerateBall(false, newPos);
 }
 
+bool Breakout::CheckPlayerCollision(glm::vec2 newBallPos)
+{
+    if (newBallPos.x + ball.width > playerBox.min.x && newBallPos.x < playerBox.max.x &&
+        newBallPos.y + ball.height > playerBox.min.y && newBallPos.y < playerBox.max.y)
+    {
+        float unghi = (((newBallPos.x + ball.width / 2) - (playerBox.max.x - (playerBox.max.x - playerBox.min.x) / 2)) / ((playerBox.max.x - playerBox.min.x) / 2));
+
+        ballDirection.x = ballSpeed * sin(unghi);
+        ballDirection.y = ballSpeed * cos(unghi);
+
+        return true;
+    }
+    return false;
+}
+
+bool Breakout::CheckAllBricksCollisions(glm::vec2 newBallPos)
+{
+    std::vector<std::vector<GameUIElement>*> allBricks = { &purpleBricks, &grayBricks, &orangeBricks, &yellowBricks, &blueBricks };
+    for (auto brickSet : allBricks)
+    {
+        for (auto& brick : *brickSet)
+        {
+            if (brick.visible)
+            {
+                if (CheckBrickCollision(brick, newBallPos))
+                {
+                    brick.visible = false;
+					return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool Breakout::CheckBrickCollision(GameUIElement brick, glm::vec2 newBallPos)
+{
+    bool intersectX = (newBallPos.x + ball.width > brick.position.x) && (newBallPos.x < brick.position.x + brick.width);
+    bool intersectY = (newBallPos.y + ball.height > brick.position.y) && (newBallPos.y < brick.position.y + brick.height);
+
+    if (intersectX && intersectY) {
+        score++;
+        float minPenX = std::min(newBallPos.x + ball.width - brick.position.x, brick.position.x + brick.width - newBallPos.x);
+        float minPenY = std::min(brick.position.y + brick.height - newBallPos.y, newBallPos.y + ball.height - brick.position.y);
+        if (minPenX < minPenY)
+        {
+            ballDirection.x *= -1;
+        }
+        else
+        {
+            ballDirection.y *= -1;
+        }
+		return true;
+    }
+	return false;
+}
+
+void Breakout::PlayerLostLife()
+{
+    payerLives--;
+	spacePressed = false;
+    if (payerLives > 0)
+    {
+        player = GeneratePlayer(true, glm::vec2(0, 0));
+		ball = GenerateBall(true, glm::vec2(0, 0));
+    }
+    else
+    {
+		// DE IMPLEMENTAT GAME OVER
+    }
+}
 
 void Breakout::OnKeyPress(int key, int mods)
 {
     if (key == GLFW_KEY_SPACE && gameStarted)
     {
+		// launch the ball on a random direction on 45 degree angle
         spacePressed = true;
+        int dir = (rand() % 2 == 0) ? 1 : -1;
+        ballDirection.x = dir * ballSpeed * cos(glm::radians(45.0f));
+        ballDirection.y = ballSpeed * sin(glm::radians(45.0f));
     }
 }
 
