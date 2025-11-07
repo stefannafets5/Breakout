@@ -26,6 +26,7 @@ namespace breakout
 		YELLOW_BRICK = 4,
 		GRAY_BRICK = 5,
 		BLUE_BRICK = 6,
+		TOP_BAR = 7,
     };
 
     struct GameUIElement
@@ -36,6 +37,7 @@ namespace breakout
         float height;
         GameBlockID type;
         bool visible = true;
+        bool isBreaking = false;
         glm::ivec2 matrixPos = glm::ivec2(-1, -1);
     };
 
@@ -52,6 +54,7 @@ namespace breakout
         ~Breakout();
 
         void Init() override;
+		bool doubleDamage = false;
 
     private:
         void FrameStart() override;
@@ -67,18 +70,22 @@ namespace breakout
         GameUIElement GenerateGameUIElement(glm::vec2& position, float width, float height, GameBlockID type, Mesh* mesh, bool visible, glm::ivec2& matrixPos);
         GameUIElement GeneratePlayer(bool center, glm::vec2 bottomLeft);
         GameUIElement GenerateBall(bool center, glm::vec2 bottomLeft);
+        bool IsBrickInFront(GameUIElement currentBrick, GameBlockID currentBrickType);
+        GameUIElement& GetBrickInBack(GameUIElement currentBrick, GameBlockID currentBrickType);
         bool CheckBrickCollision(GameUIElement brick, glm::vec2 newBallPos);
 		bool CheckAllBricksCollisions(glm::vec2 newBallPos);
-        //GameUIElement CheckBallColision();
+        bool BreakBrick(GameUIElement& brick, GameBlockID brickType);
         void MoveBall(bool start, float time);
+        void IncreaseScore(GameBlockID brickType);
         void RenderGameScene(GameBlockID id);
+		void ShakeCamera(float deltaTimeSeconds);
         void StartGame();
         void PlayerLostLife();
 		bool CheckPlayerCollision(glm::vec2 newBallPos);
 
 		gfxc::TextRenderer* textRenderer;
-		
-        std::unique_ptr<Editor> editor; // pointer to editor
+		gfxc::Camera* camera;
+        Editor* editor;
         std::vector<GameUIElement> orangeBricks;
         std::vector<GameUIElement> yellowBricks;
         std::vector<GameUIElement> purpleBricks;
@@ -86,16 +93,22 @@ namespace breakout
         std::vector<GameUIElement> grayBricks;
         GameUIElement player;
         GameUIElement ball;
+        Mesh* topBar;
         bool canStartGame = false;
         bool gameStarted = false;
+		bool gameOver = false;
 		bool spacePressed = false;
+		bool cameraShake = false;
+		int remainingBricks = 72;
         int payerLives = 3;
         int score = 0;
-		int playerSpeed = 10;
+		int playerSpeed = 5;
         int playerShipBlockWidth = 20;
 		AABB playerBox, ballBox;
         glm::vec2 ballDirection = glm::vec2(0.0f);
-        float ballSpeed = 300.0f;
+        glm::vec2 originalCameraPos;
+        float ballSpeed = 400.0f;
+		float shakeTime = 0.0f;
     };
 }
 

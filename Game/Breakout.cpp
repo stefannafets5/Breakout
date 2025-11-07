@@ -27,7 +27,7 @@ Breakout::~Breakout()
 void Breakout::Init()
 {
     glm::ivec2 resolution = window->GetResolution();
-    auto camera = GetSceneCamera();
+    camera = GetSceneCamera();
     camera->SetOrthographic(0, (float)resolution.x, 0, (float)resolution.y, 0.01f, 400);
     camera->SetPosition(glm::vec3(0, 0, 50));
     camera->SetRotation(glm::vec3(0, 0, 0));
@@ -36,7 +36,7 @@ void Breakout::Init()
 
 	textRenderer = new gfxc::TextRenderer(PATH_JOIN(window->props.selfDir), resolution.x, resolution.y);
 	textRenderer->Load(PATH_JOIN(window->props.selfDir, "assets", "fonts", "Hack-Bold.ttf"), 50);
-    editor = std::make_unique<Editor>();
+    editor = new Editor();
     editor->Init(window->GetResolution(), 15, 10);
 
     editor->GenerateBorderMeshes(500.0f, 5.0f, resolution);
@@ -108,7 +108,11 @@ void Breakout::RenderEditorScene(MeshesID id, bool startEnabled)
 
 void Breakout::RenderGameScene(GameBlockID id)
 {
-    if (id == PLAYER)
+    if (id == TOP_BAR)
+    {
+        RenderMesh2D(topBar, glm::mat3(1), Colors::DARK_GRAY);
+	}
+    else if (id == PLAYER)
     {
         RenderMesh2D(player.mesh, glm::mat3(1), Colors::GRAY);
 	}
@@ -118,8 +122,12 @@ void Breakout::RenderGameScene(GameBlockID id)
     }
     else if (id == PURPLE_BRICK)
     {
-        for (auto brick : purpleBricks)
+        for (auto& brick : purpleBricks)
         {
+            if (BreakBrick(brick, PURPLE_BRICK)) {
+                brick.isBreaking = false;
+                brick.visible = false;
+            }
             if (brick.visible)
             {
                 RenderMesh2D(brick.mesh, glm::mat3(1), Colors::PURPLE);
@@ -128,8 +136,12 @@ void Breakout::RenderGameScene(GameBlockID id)
     }
     else if (id == GRAY_BRICK)
     {
-        for (auto brick : grayBricks)
+        for (auto& brick : grayBricks)
         {
+            if (BreakBrick(brick, GRAY_BRICK)) {
+                brick.isBreaking = false;
+				brick.visible = false;
+            }
             if (brick.visible)
             {
                 RenderMesh2D(brick.mesh, glm::mat3(1), Colors::GRAY);
@@ -138,8 +150,12 @@ void Breakout::RenderGameScene(GameBlockID id)
 	}
     else if (id == ORANGE_BRICK)
     {
-        for (auto brick : orangeBricks)
+        for (auto& brick : orangeBricks)
         {
+            if (BreakBrick(brick, ORANGE_BRICK)) {
+                brick.isBreaking = false;
+                brick.visible = false;
+            }
             if (brick.visible)
             {
                 RenderMesh2D(brick.mesh, glm::mat3(1), Colors::ORANGE);
@@ -148,8 +164,12 @@ void Breakout::RenderGameScene(GameBlockID id)
     }
     else if (id == YELLOW_BRICK)
     {
-        for (auto brick : yellowBricks)
+        for (auto& brick : yellowBricks)
         {
+            if (BreakBrick(brick, YELLOW_BRICK)) {
+                brick.isBreaking = false;
+                brick.visible = false;
+            }
             if (brick.visible)
             {
                 RenderMesh2D(brick.mesh, glm::mat3(1), Colors::YELLOW);
@@ -158,8 +178,12 @@ void Breakout::RenderGameScene(GameBlockID id)
     }
     else if (id == BLUE_BRICK)
     {
-        for (auto brick : blueBricks)
+        for (auto& brick : blueBricks)
         {
+            if (BreakBrick(brick, BLUE_BRICK)) {
+	    	    brick.isBreaking = false;
+                brick.visible = false;
+            }
             if (brick.visible)
             {
                 RenderMesh2D(brick.mesh, glm::mat3(1), Colors::BLUE);
@@ -175,8 +199,14 @@ void Breakout::Update(float deltaTimeSeconds)
     {
 		string scoreText = "Score: " + to_string(score);
 		string livesText = "Lives: " + to_string(payerLives);
+		string bricksText = "Bricks left: " + to_string(remainingBricks);
+		// disable and enable depth in order to render text on top of the topbar
+        glDisable(GL_DEPTH_TEST);
+        RenderGameScene(TOP_BAR);
+        glEnable(GL_DEPTH_TEST);
         textRenderer->RenderText(scoreText, 30, 20, 1, Colors::WHITE);
         textRenderer->RenderText(livesText, 1650, 20, 1, Colors::WHITE);
+		textRenderer->RenderText(bricksText, 700, 20, 1, Colors::WHITE);
         RenderGameScene(PLAYER);
 		RenderGameScene(BALL);
         RenderGameScene(PURPLE_BRICK);
@@ -186,7 +216,7 @@ void Breakout::Update(float deltaTimeSeconds)
 		RenderGameScene(BLUE_BRICK);
 
 		// move player and (maybe) ball and restrict within screen bounds
-        if (window->KeyHold(GLFW_KEY_LEFT))
+        if (window->KeyHold(GLFW_KEY_LEFT) && !gameOver)
         {
             if (!spacePressed)
             {
@@ -194,7 +224,7 @@ void Breakout::Update(float deltaTimeSeconds)
             }
             player = GeneratePlayer(false, glm::vec2(max(0.0f, playerBox.min.x - playerSpeed), 50));
         }
-        else if (window->KeyHold(GLFW_KEY_RIGHT)) 
+        else if (window->KeyHold(GLFW_KEY_RIGHT) && !gameOver)
         {
             if (!spacePressed)
             {
@@ -202,12 +232,13 @@ void Breakout::Update(float deltaTimeSeconds)
             }
             player = GeneratePlayer(false, glm::vec2(min(1920.0f - playerBox.max.x + playerBox.min.x, playerBox.min.x + playerSpeed), 50));
         }
-        if (spacePressed)
+        if (spacePressed && !gameOver)
         {
 			MoveBall(true, deltaTimeSeconds);
 		}
+		ShakeCamera(deltaTimeSeconds);
 	}
-    else
+	else if (!gameStarted)
     {
         RenderEditorScene(MESH_BORDER, false);
         RenderEditorScene(MESH_DESIGN_GRID, false);
@@ -216,6 +247,42 @@ void Breakout::Update(float deltaTimeSeconds)
         canStartGame = editor->CheckBlocksConnection();
         RenderEditorScene(MESH_REMAINING_BLOCKS, canStartGame);
     }
+    if (gameOver)
+    {
+        string message1 = "Game Over!";
+        string message2 = "Your score : " + to_string(score);
+		string message3 = "Press R to restart";
+		string message4 = "Press E for editor";
+        glm::vec3 pos = glm::vec3(0.0f, 0.0f, 10.0f);
+        Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::CREAM, window->props.resolution.x, window->props.resolution.y);
+		RenderMesh2D(overlay, glm::mat3(1), Colors::CREAM);
+        glDisable(GL_DEPTH_TEST);
+        textRenderer->RenderText(message1, window->props.resolution.x / 2 - 300, window->props.resolution.y / 2 - 200, 2, Colors::DARK_GRAY);
+        textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100 , 2, Colors::DARK_GRAY);
+		textRenderer->RenderText(message3, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2, 2, Colors::DARK_GRAY);
+		textRenderer->RenderText(message4, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2 + 100, 2, Colors::DARK_GRAY);
+        glEnable(GL_DEPTH_TEST);
+    }
+}
+
+void Breakout::StartGame()
+{
+    gameStarted = true;
+    gameOver = false;
+	spacePressed = false;
+    remainingBricks = 72;
+    payerLives = 1;
+    score = 0;
+    // DE PUS INAPOI 12 DIN FIECARE
+	player = GeneratePlayer(true, glm::vec2(0, 0));
+	ball = GenerateBall(true, glm::vec2(0, 0));
+    purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::PURPLE);
+    grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::GRAY);
+	orangeBricks = GenerateBricksGrid(0.0f, 500.0f,2.0f, 158.1f, 80.0f, 1, 6, Colors::ORANGE);
+	yellowBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::YELLOW);
+	blueBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::BLUE);
+    glm::vec3 pos = glm::vec3(0.0f, window->props.resolution.y - 75.0f, 0.0f);
+    topBar = MeshFactory::CreateRectangle("top_bar", pos, Colors::DARK_GRAY, window->props.resolution.x, 75.0f);
 }
 
 std::vector<GameUIElement> Breakout::GenerateBricksGrid(float xOffset, float yOffset, float spaceBetweenCells, float width, float height, int gridWidth, int gridHeight, glm::vec3 color)
@@ -230,10 +297,10 @@ std::vector<GameUIElement> Breakout::GenerateBricksGrid(float xOffset, float yOf
         {
             GameBlockID blockID = GameBlockID::BLUE_BRICK;
             int z = 0;
-            if (color == Colors::BLUE)        { blockID = GameBlockID::BLUE_BRICK;   z = 0; }
+            if (color == Colors::BLUE) { blockID = GameBlockID::BLUE_BRICK;   z = 0; }
             else if (color == Colors::YELLOW) { blockID = GameBlockID::YELLOW_BRICK; z = 1; }
             else if (color == Colors::ORANGE) { blockID = GameBlockID::ORANGE_BRICK; z = 3; }
-            else if (color == Colors::GRAY)   { blockID = GameBlockID::GRAY_BRICK;   z = 4; }
+            else if (color == Colors::GRAY) { blockID = GameBlockID::GRAY_BRICK;   z = 4; }
             else if (color == Colors::PURPLE) { blockID = GameBlockID::PURPLE_BRICK; z = 5; }
 
             glm::vec3 pos(xOffset + j * xSpace, yOffset + i * ySpace, z);
@@ -260,25 +327,9 @@ GameUIElement Breakout::GenerateGameUIElement(glm::vec2& position, float width, 
     return element;
 }
 
-void Breakout::StartGame()
-{
-    gameStarted = true;
-	spacePressed = false;
-    payerLives = 3;
-    score = 0;
-    // DE PUS INAPOI 12 DIN FIECARE
-	player = GeneratePlayer(true, glm::vec2(0, 0));
-	ball = GenerateBall(true, glm::vec2(0, 0));
-    purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 8, 6, Colors::PURPLE);
-    grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 9, 6, Colors::GRAY);
-	orangeBricks = GenerateBricksGrid(0.0f, 500.0f,2.0f, 158.1f, 80.0f, 10, 6, Colors::ORANGE);
-	yellowBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 11, 6, Colors::YELLOW);
-	blueBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::BLUE);
-}
-
 GameUIElement Breakout::GeneratePlayer(bool center, glm::vec2 botLeft)
 {
-    float blockWidth = 20.0f;
+    float blockWidth = 30.0f;
     float blockHeight = 20.0f;
 
     int rows = (int)editor->designedShip.size();
@@ -350,11 +401,11 @@ void Breakout::MoveBall(bool start, float time)
     glm::vec2 newPos = ball.position + ballDirection * time;
 
 	// check for window bounds, bricks and player collisions
-    if (newPos.x <= 0.0f || newPos.x + ball.width >= 1920.0f)
+    if (newPos.x <= 0.0f || newPos.x + ball.width >= window->props.resolution.x)
     {
         ballDirection.x *= -1;
     }
-    else if (newPos.y + ball.height >= 1080.0f)
+    else if (newPos.y + ball.height >= window->props.resolution.y - 75.0f)
     {
         ballDirection.y *= -1;
     }
@@ -373,15 +424,27 @@ void Breakout::MoveBall(bool start, float time)
 
 bool Breakout::CheckPlayerCollision(glm::vec2 newBallPos)
 {
-    if (newBallPos.x + ball.width > playerBox.min.x && newBallPos.x < playerBox.max.x &&
-        newBallPos.y + ball.height > playerBox.min.y && newBallPos.y < playerBox.max.y)
+    bool intersectX = (newBallPos.x + ball.width > playerBox.min.x) && (newBallPos.x < playerBox.max.x);
+    bool intersectY = (newBallPos.y + ball.height > playerBox.min.y) && (newBallPos.y < playerBox.max.y);
+
+    if (intersectX && intersectY)
     {
-        float unghi = (((newBallPos.x + ball.width / 2) - (playerBox.max.x - (playerBox.max.x - playerBox.min.x) / 2)) / ((playerBox.max.x - playerBox.min.x) / 2));
+        float minPenX = std::min(newBallPos.x + ball.width - playerBox.min.x, playerBox.max.x - newBallPos.x);
+        float minPenY = std::min(playerBox.max.y - newBallPos.y, newBallPos.y + ball.height - playerBox.min.y);
 
-        ballDirection.x = ballSpeed * sin(unghi);
-        ballDirection.y = ballSpeed * cos(unghi);
+        if (minPenX < minPenY) {
+            ballDirection.x *= -1;
+			return true;
+        }
+        else
+        {
+            float unghi = (((newBallPos.x + ball.width / 2) - (playerBox.max.x - (playerBox.max.x - playerBox.min.x) / 2)) / ((playerBox.max.x - playerBox.min.x) / 2));
 
-        return true;
+            ballDirection.x = ballSpeed * sin(unghi);
+            ballDirection.y = ballSpeed * cos(unghi);
+
+            return true;
+        }
     }
     return false;
 }
@@ -391,14 +454,25 @@ bool Breakout::CheckAllBricksCollisions(glm::vec2 newBallPos)
     std::vector<std::vector<GameUIElement>*> allBricks = { &purpleBricks, &grayBricks, &orangeBricks, &yellowBricks, &blueBricks };
     for (auto brickSet : allBricks)
     {
+		GameBlockID type = (*brickSet)[0].type;
         for (auto& brick : *brickSet)
         {
             if (brick.visible)
             {
                 if (CheckBrickCollision(brick, newBallPos))
                 {
-                    brick.visible = false;
-					return true;
+                    if(doubleDamage && type != BLUE_BRICK)
+                    {
+                        GameUIElement& backBrick = GetBrickInBack(brick, type);
+                        if (!IsBrickInFront(brick, type) && backBrick.visible)
+                        {
+							backBrick.isBreaking = true;
+							IncreaseScore(backBrick.type);
+                        }
+					}
+                    brick.isBreaking = true;
+					IncreaseScore(type);
+                    return true;
                 }
             }
         }
@@ -412,7 +486,6 @@ bool Breakout::CheckBrickCollision(GameUIElement brick, glm::vec2 newBallPos)
     bool intersectY = (newBallPos.y + ball.height > brick.position.y) && (newBallPos.y < brick.position.y + brick.height);
 
     if (intersectX && intersectY) {
-        score++;
         float minPenX = std::min(newBallPos.x + ball.width - brick.position.x, brick.position.x + brick.width - newBallPos.x);
         float minPenY = std::min(brick.position.y + brick.height - newBallPos.y, newBallPos.y + ball.height - brick.position.y);
         if (minPenX < minPenY)
@@ -428,30 +501,181 @@ bool Breakout::CheckBrickCollision(GameUIElement brick, glm::vec2 newBallPos)
 	return false;
 }
 
+bool Breakout::IsBrickInFront(GameUIElement currentBrick, GameBlockID currentBrickType)
+{
+    std::vector<GameUIElement>* brickSet;
+    if (currentBrickType == PURPLE_BRICK)
+    {
+        return false;
+    }
+	else if (currentBrickType == GRAY_BRICK)
+    {
+        brickSet = &purpleBricks;
+    }
+    else if (currentBrickType == ORANGE_BRICK)
+    {
+        brickSet = &grayBricks;
+    }
+    else if (currentBrickType == YELLOW_BRICK)
+    {
+        brickSet = &orangeBricks;
+    }
+	else if (currentBrickType == BLUE_BRICK)
+    {
+        brickSet = &yellowBricks;
+    }
+    for (auto& brick : *brickSet)
+    {
+        if (brick.matrixPos == currentBrick.matrixPos)
+        {
+            return brick.visible;
+        }
+    }
+	return false;
+}
+
+GameUIElement& Breakout::GetBrickInBack(GameUIElement currentBrick, GameBlockID currentBrickType)
+{
+    std::vector<GameUIElement>* brickSet;
+    GameUIElement tmp = GameUIElement();
+    tmp.visible = false;
+    if (currentBrickType == BLUE_BRICK)
+    {
+        return tmp;
+    }
+	else if (currentBrickType == PURPLE_BRICK)
+    {
+        brickSet = &grayBricks;
+    }
+    else if (currentBrickType == GRAY_BRICK)
+    {
+        brickSet = &orangeBricks;
+    }
+    else if (currentBrickType == ORANGE_BRICK)
+    {
+        brickSet = &yellowBricks;
+    }
+    else if (currentBrickType == YELLOW_BRICK)
+    {
+        brickSet = &blueBricks;
+    }
+    for (auto& brick : *brickSet)
+    {
+        if (brick.matrixPos == currentBrick.matrixPos)
+        {
+            return brick;
+        }
+    }
+    return tmp;
+}
+
+bool Breakout::BreakBrick(GameUIElement& brick, GameBlockID brickType)
+{
+    if (brick.isBreaking)
+    {
+		cameraShake = true;
+		shakeTime = 0.5f;
+
+        float shrinkFactor = 0.9f;
+        brick.width *= 0.9f;
+        brick.height *= 0.9f;
+
+        brick.position.x += (brick.width * (1 - shrinkFactor)) / 2.0f;
+        brick.position.y += (brick.height * (1 - shrinkFactor)) / 2.0f;
+
+        int z;
+        if (brickType == BLUE_BRICK) {
+			z = 0;
+        }
+		else if (brickType == YELLOW_BRICK) {
+            z = 1;
+        }
+        else if (brickType == ORANGE_BRICK) {
+            z = 3;
+        }
+        else if (brickType == GRAY_BRICK) {
+            z = 4;
+        }
+        else if (brickType == PURPLE_BRICK) {
+            z = 5;
+		}
+
+        brick.mesh = MeshFactory::CreateRectangle("breaking_brick", glm::vec3(brick.position.x, brick.position.y, z), Colors::ORANGE, brick.width, brick.height);
+
+    }
+    return brick.width < 10.0f || brick.height < 5.0f;
+}
+
+void Breakout::IncreaseScore(GameBlockID brickType)
+{
+    if (brickType == PURPLE_BRICK)
+    {
+        score += 3;
+    }
+    else if (brickType == YELLOW_BRICK || brickType == ORANGE_BRICK || brickType == GRAY_BRICK)
+    {
+        score += 6;
+    }
+    else if (brickType == BLUE_BRICK)
+    {
+        score += 10;
+    }
+}
+
+void Breakout::ShakeCamera(float deltaTime)
+{
+    if (cameraShake)
+    {
+        shakeTime -= deltaTime;
+        if (shakeTime <= 0.0f)
+        {
+            cameraShake = false;
+            camera->SetPosition(glm::vec3(0, 0, 50));
+        }
+        else
+        {
+            // calculate progress in order for the shake to diminish over time
+            float progress = shakeTime / 0.3f;
+            float currentMagnitude = 5.0f * progress;
+
+            // use sin and cos to create a circular shake
+            float angle = (float)M_PI * 2.0f * (1.0f - progress);
+            float offsetX = currentMagnitude * sin(angle);
+            float offsetY = currentMagnitude * cos(angle);
+
+            camera->SetPosition(glm::vec3(offsetX, offsetY, 50));
+        }
+    }
+}
+
 void Breakout::PlayerLostLife()
 {
     payerLives--;
 	spacePressed = false;
-    if (payerLives > 0)
+    player = GeneratePlayer(true, glm::vec2(0, 0));
+    ball = GenerateBall(true, glm::vec2(0, 0));
+    if (payerLives <= 0)
     {
-        player = GeneratePlayer(true, glm::vec2(0, 0));
-		ball = GenerateBall(true, glm::vec2(0, 0));
-    }
-    else
-    {
-		// DE IMPLEMENTAT GAME OVER
+        gameOver = true;
     }
 }
 
 void Breakout::OnKeyPress(int key, int mods)
 {
-    if (key == GLFW_KEY_SPACE && gameStarted)
+    if (key == GLFW_KEY_SPACE && gameStarted && !spacePressed)
     {
 		// launch the ball on a random direction on 45 degree angle
         spacePressed = true;
         int dir = (rand() % 2 == 0) ? 1 : -1;
-        ballDirection.x = dir * ballSpeed * cos(glm::radians(45.0f));
-        ballDirection.y = ballSpeed * sin(glm::radians(45.0f));
+        ballDirection.x = dir * ballSpeed * sin(glm::radians(45.0f));
+        ballDirection.y = ballSpeed * cos(glm::radians(45.0f));
+    }
+    if (key == GLFW_KEY_R && gameOver) {
+        StartGame();
+    }
+    if (key == GLFW_KEY_E && gameOver) {
+        gameStarted = false;
+        gameOver = false;
     }
 }
 
