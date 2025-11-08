@@ -8,7 +8,7 @@
 
 namespace breakout
 {
-    static int MAX_BLOCKS = 14;
+    static int MAX_BLOCKS = 10;
 
     enum BlockID
     {
