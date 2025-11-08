@@ -59,12 +59,12 @@ Built using **C++** and the **GFX Framework (EGC)** with OpenGL rendering.
 
 ## **Gameplay Mechanics**
 
-- **Paddle** = Your designed spaceship (scaled to fit blocks).
+- **Paddle** = Your designed spaceship.
 - **Ball** starts on top of paddle. Press `SPACE` to launch.
 - **Bricks** arranged in 6×12 grid, 5 layers (Purple to Blue).
 - **Collision**:
-  - Ball reverses direction on paddle/brick/wall.
-  - Hitting paddle edge to angle-based bounce (like Pong).
+  - Ball reverses direction on paddle/brick/wall hit.
+  - Hitting paddle edge simulates hitting a semi-circle of radius palet_lenght/2.
 - **Scoring**:
   - Blue: +10 | Yellow/Orange/Gray: +6 | Purple: +3
 
