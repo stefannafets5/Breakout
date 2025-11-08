@@ -15,14 +15,7 @@
 - [Gameplay Mechanics](#gameplay-mechanics)
 - [Constraints & Validation](#constraints--validation)
 - [Controls](#controls)
-- [Installation](#installation)
-- [Project Structure](#project-structure)
-- [Implemented Features](#implemented-features)
-- [Bonus Features](#bonus-features)
-- [Screenshots](#screenshots)
-- [Contributing](#contributing)
-- [License](#license)
-- [Copyright](#copyright)
+
 
 ---
 
@@ -99,9 +92,7 @@ Before starting the game:
 
 ---
 
-## **Installation**
-
-### Prerequisites
+## **Prerequisites**
 - Windows / Visual Studio
 - [GFX Framework (EGC)](https://github.com/UPB-Graphics/Framework-EGC)
 - OpenGL + GLM
