@@ -1,7 +1,8 @@
 # **Spacecraft Editor + Breakout Game**  
 [![C++](https://img.shields.io/badge/C++-00599C.svg?style=flat&logo=c%2B%2B)](https://isocpp.org/)
 [![GFX Framework](https://img.shields.io/badge/Framework-GFXC-4B8BBE.svg)](https://github.com/UPB-Graphics/Framework-EGC)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Copyright © Springer Robert Stefan, 2024**
 
 > A **drag-and-drop spacecraft editor** integrated into a **classic Breakout game**.  
 > The player designs a connected spaceship (max 10 blocks) using a grid-based editor. The resulting ship becomes the **paddle** in a multi-layered, color-coded brick-breaking game with upgrades, animations, and camera shake.
