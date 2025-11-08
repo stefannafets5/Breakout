@@ -9,7 +9,7 @@ using namespace std;
 using namespace breakout;
 using namespace gfxc;
 
-Editor::Editor(): mouseWorldPos(0, 0)
+Editor::Editor()
 {
 }
 
@@ -21,7 +21,6 @@ void Editor::Init(const glm::vec2& resolution, int gridWidth, int gridHeight)
     designGridBottomLeft = glm::vec2(0, 0);
     designGridWidth = gridWidth;
     designGridHeight = gridHeight;
-	heldBlockType = BlockID::NONE;
 	currentBlocks = 0;
 }
 

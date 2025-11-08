@@ -47,18 +47,19 @@ namespace breakout
         ~Editor();
 
         void Init(const glm::vec2& resolution, int designGridWidth, int designGridHeight);
-        UIElement GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type,  Mesh* mesh, bool visible, int number, glm::ivec2& matrixPos);
-        UIElement GenerateSolidBlock(float xOffset, float yOffset, float width, float height);
         std::vector<UIElement> GenerateDesignGridMeshes(float xOffset, float yOffset, float spaceBetweenCells, float width, float height);
         std::vector<UIElement> GenerateRemainingBlocksMeshes(float xOffset, float yOffset, float spaceBetweenCells, float width, float height);
         std::vector<Mesh*> GenerateBorderMeshes(float leftBarWidth, float borderThickness, glm::ivec2 resolution);
+        UIElement GenerateUIElement(const std::string& name, glm::vec2& position, float width, float height, BlockID type, Mesh* mesh, bool visible, int number, glm::ivec2& matrixPos);
+        UIElement GenerateSolidBlock(float xOffset, float yOffset, float width, float height);
+        UpgradeID GetUpgradeButtonUnderMouse(const glm::vec2& mousePos);
         void StartDraggingSolidBlock(const glm::vec2& mousePos);
         void DragSolidBlock(const glm::vec2& mousePos);
         void ReleaseSolidBlock(const glm::vec2& mousePos);
         void RemoveSolidBlock(const glm::vec2& mousePos);
         bool CheckStartButtonClicked(const glm::vec2& mousePos);
-        UpgradeID GetUpgradeButtonUnderMouse(const glm::vec2& mousePos);
         bool CheckBlocksConnection();
+        std::vector<std::vector<bool>> designedShip;
         std::vector<UIElement> designGridMeshes;
         std::vector<UIElement> remainingBlocksMeshes;
         std::vector<Mesh*> borderMeshes;
@@ -66,7 +67,6 @@ namespace breakout
         UIElement* draggedBlock = nullptr;
         bool isDraggingSolidBlock = false;
         int currentMaxBlocks = 5;
-        std::vector<std::vector<bool>> designedShip;
 
     private:
 
@@ -74,12 +74,9 @@ namespace breakout
 
     private:
         int designGridWidth, designGridHeight;
-        glm::vec2 designGridBottomLeft;
-
-        BlockID heldBlockType;
-        glm::vec2 mouseWorldPos;
-        glm::vec2 resolution;
         int currentBlocks;
         bool canStartGame = true;
+        glm::vec2 designGridBottomLeft;
+        glm::vec2 resolution;
     };
 }

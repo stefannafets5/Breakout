@@ -296,12 +296,11 @@ void Breakout::StartGame(bool keepInfo)
 {
     if (!keepInfo)
     {
-        remainingBricks = 1;
-        payerLives = 72;
+        remainingBricks = 72;
+        payerLives = 1;
         score = 0;
         doubleDamage = false;
         editor->currentMaxBlocks = 5;
-        // DE PUS INAPOI 12 DIN FIECARE
         purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::PURPLE);
         grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::GRAY);
         orangeBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::ORANGE);
