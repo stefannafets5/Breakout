@@ -75,6 +75,10 @@ std::vector<Mesh*> Editor::GenerateBorderMeshes(float leftBarWidth ,float border
     borderMeshes.push_back(MeshFactory::CreateRectangle("left_border", glm::vec3(0, 0, 0), Colors::RED, borderThickness, height));
     borderMeshes.push_back(MeshFactory::CreateRectangle("right_border", glm::vec3(width - borderThickness, 0, 0), Colors::RED, borderThickness, height));
     borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_border", glm::vec3(leftBarWidth, 0, 0), Colors::RED, borderThickness, height));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_inner_divider1", glm::vec3(0, 200, 0), Colors::RED, 500, borderThickness));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_inner_divider2", glm::vec3(0, 400, 0), Colors::RED, 500, borderThickness));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_inner_divider3", glm::vec3(0, 700, 0), Colors::RED, 500, borderThickness));
+    borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_inner_divider4", glm::vec3(0, 900, 0), Colors::RED, 500, borderThickness));
 
     return borderMeshes;
 }
@@ -86,7 +90,7 @@ std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, floa
     float xSpace = width + spaceBetweenCells;
 
 	// Generate remaining blocks
-    for (int i = 0; i < MAX_BLOCKS; i++)
+    for (int i = 0; i < currentMaxBlocks; i++)
     {
         glm::vec3 pos(designGridBottomLeft.x + xOffset + i * xSpace, designGridBottomLeft.y + yOffset, 0);
         std::string name = "green_block_" + std::to_string(i);
@@ -146,13 +150,13 @@ void Editor::ReleaseSolidBlock(const glm::vec2& mousePos)
 
 	// check collision with design grid cells
     UIElement* element = GetElementUnderMouse(mousePos);
-    if (element && element->type == NONE && currentBlocks < MAX_BLOCKS)
+    if (element && element->type == NONE && currentBlocks < currentMaxBlocks)
     {
         draggedBlock->position = element->position;
         draggedBlock->matrixPos = element->matrixPos;
         draggedBlock->mesh = MeshFactory::CreateRectangle(draggedBlock->name, glm::vec3(draggedBlock->position.x - 10.0f, draggedBlock->position.y - 10.0f, 1), Colors::GRAY, draggedBlock->width, draggedBlock->height);
         designGridMeshes.push_back(*draggedBlock);
-        remainingBlocksMeshes[MAX_BLOCKS - currentBlocks - 1].visible = false;
+        remainingBlocksMeshes[currentMaxBlocks - currentBlocks - 1].visible = false;
         currentBlocks++;
 	}
 
@@ -181,7 +185,7 @@ void Editor::RemoveSolidBlock(const glm::vec2& mousePos)
         {
             designGridMeshes.erase(it);
 			currentBlocks--;
-			remainingBlocksMeshes[MAX_BLOCKS - currentBlocks - 1].visible = true;
+			remainingBlocksMeshes[currentMaxBlocks - currentBlocks - 1].visible = true;
         }
     }
 }
@@ -322,12 +326,15 @@ UIElement* Editor::GetElementUnderMouse(const glm::vec2& mousePos)
     return nullptr;
 }
 
-
-glm::ivec2 Editor::GetGridCellFromPos(const glm::vec2& worldPos) const
+UpgradeID Editor::GetUpgradeButtonUnderMouse(const glm::vec2& mousePos)
 {
-    /*glm::vec2 localPos = worldPos - designGridBottomLeft;
-    int x = static_cast<int>(localPos.x / designGridCellSize);
-    int y = static_cast<int>(localPos.y / designGridCellSize);
-    return glm::ivec2(x, y);*/
-	return glm::ivec2(-1, -1);
+    // Invert y coordinate
+    float posY = resolution.y - mousePos.y;
+    bool insideX = mousePos.x >= 5.0f && mousePos.x <= 500.0f;
+
+    if (insideX && posY >= 0 && posY < 200) return EXTRA_LIFE;
+    else if (insideX && posY >= 200 + 5.0f && posY < 400) return EXTRA_BLOCK;
+    else if (insideX && posY >= 700 + 5.0f && posY < 900) return DOUBLE_DAMAGE;
+
+    return NO_UPGRADE;
 }

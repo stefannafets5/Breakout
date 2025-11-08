@@ -195,92 +195,125 @@ void Breakout::RenderGameScene(GameBlockID id)
 void Breakout::Update(float deltaTimeSeconds)
 {
     glViewport(0, 0, window->props.resolution.x, window->props.resolution.y);
-    if (gameStarted)
+    if (remainingBricks <= 0)
     {
-		string scoreText = "Score: " + to_string(score);
-		string livesText = "Lives: " + to_string(payerLives);
-		string bricksText = "Bricks left: " + to_string(remainingBricks);
-		// disable and enable depth in order to render text on top of the topbar
-        glDisable(GL_DEPTH_TEST);
-        RenderGameScene(TOP_BAR);
-        glEnable(GL_DEPTH_TEST);
-        textRenderer->RenderText(scoreText, 30, 20, 1, Colors::WHITE);
-        textRenderer->RenderText(livesText, 1650, 20, 1, Colors::WHITE);
-		textRenderer->RenderText(bricksText, 700, 20, 1, Colors::WHITE);
-        RenderGameScene(PLAYER);
-		RenderGameScene(BALL);
-        RenderGameScene(PURPLE_BRICK);
-		RenderGameScene(GRAY_BRICK);
-        RenderGameScene(ORANGE_BRICK);
-		RenderGameScene(YELLOW_BRICK);
-		RenderGameScene(BLUE_BRICK);
-
-		// move player and (maybe) ball and restrict within screen bounds
-        if (window->KeyHold(GLFW_KEY_LEFT) && !gameOver)
-        {
-            if (!spacePressed)
-            {
-				ball = GenerateBall(false, glm::vec2(max(0.0f, ballBox.min.x - playerSpeed), ballBox.min.y));
-            }
-            player = GeneratePlayer(false, glm::vec2(max(0.0f, playerBox.min.x - playerSpeed), 50));
-        }
-        else if (window->KeyHold(GLFW_KEY_RIGHT) && !gameOver)
-        {
-            if (!spacePressed)
-            {
-                ball = GenerateBall(false, glm::vec2(min(1920.0f - ballBox.max.x + ballBox.min.x, ballBox.min.x + playerSpeed), ballBox.min.y));
-            }
-            player = GeneratePlayer(false, glm::vec2(min(1920.0f - playerBox.max.x + playerBox.min.x, playerBox.min.x + playerSpeed), 50));
-        }
-        if (spacePressed && !gameOver)
-        {
-			MoveBall(true, deltaTimeSeconds);
-		}
-		ShakeCamera(deltaTimeSeconds);
-	}
-	else if (!gameStarted)
-    {
-        RenderEditorScene(MESH_BORDER, false);
-        RenderEditorScene(MESH_DESIGN_GRID, false);
-        RenderEditorScene(MESH_SOLID_BLOCK, false);
-        RenderEditorScene(MESH_DRAGGED_BLOCK, false);
-        canStartGame = editor->CheckBlocksConnection();
-        RenderEditorScene(MESH_REMAINING_BLOCKS, canStartGame);
-    }
-    if (gameOver)
-    {
-        string message1 = "Game Over!";
-        string message2 = "Your score : " + to_string(score);
-		string message3 = "Press R to restart";
-		string message4 = "Press E for editor";
+        // player wins
+        string message1 = "You Win!";
+        string message2 = "Your score:" + to_string(score);
         glm::vec3 pos = glm::vec3(0.0f, 0.0f, 10.0f);
         Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::CREAM, window->props.resolution.x, window->props.resolution.y);
-		RenderMesh2D(overlay, glm::mat3(1), Colors::CREAM);
+        RenderMesh2D(overlay, glm::mat3(1), Colors::CREAM);
         glDisable(GL_DEPTH_TEST);
-        textRenderer->RenderText(message1, window->props.resolution.x / 2 - 300, window->props.resolution.y / 2 - 200, 2, Colors::DARK_GRAY);
-        textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100 , 2, Colors::DARK_GRAY);
-		textRenderer->RenderText(message3, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2, 2, Colors::DARK_GRAY);
-		textRenderer->RenderText(message4, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2 + 100, 2, Colors::DARK_GRAY);
+        textRenderer->RenderText(message1, window->props.resolution.x / 2 - 240, window->props.resolution.y / 2 - 200, 2, Colors::DARK_GRAY);
+        textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100, 2, Colors::DARK_GRAY);
         glEnable(GL_DEPTH_TEST);
     }
+    else
+    {
+        if (gameStarted)
+        {
+            string scoreText = "Score: " + to_string(score);
+            string livesText = "Lives: " + to_string(payerLives);
+            string bricksText = "Bricks left: " + to_string(remainingBricks);
+            // disable and enable depth in order to render text on top of the topbar
+            glDisable(GL_DEPTH_TEST);
+            RenderGameScene(TOP_BAR);
+            glEnable(GL_DEPTH_TEST);
+            textRenderer->RenderText(scoreText, 30, 20, 1, Colors::WHITE);
+            textRenderer->RenderText(livesText, 1650, 20, 1, Colors::WHITE);
+            textRenderer->RenderText(bricksText, 700, 20, 1, Colors::WHITE);
+            RenderGameScene(PLAYER);
+            RenderGameScene(BALL);
+            RenderGameScene(PURPLE_BRICK);
+            RenderGameScene(GRAY_BRICK);
+            RenderGameScene(ORANGE_BRICK);
+            RenderGameScene(YELLOW_BRICK);
+            RenderGameScene(BLUE_BRICK);
+
+            // move player and (maybe) ball and restrict within screen bounds
+            if (window->KeyHold(GLFW_KEY_LEFT) && !gameOver)
+            {
+                if (!spacePressed)
+                {
+                    ball = GenerateBall(false, glm::vec2(max(0.0f, ballBox.min.x - playerSpeed), ballBox.min.y));
+                }
+                player = GeneratePlayer(false, glm::vec2(max(0.0f, playerBox.min.x - playerSpeed), 50));
+            }
+            else if (window->KeyHold(GLFW_KEY_RIGHT) && !gameOver)
+            {
+                if (!spacePressed)
+                {
+                    ball = GenerateBall(false, glm::vec2(min(1920.0f - ballBox.max.x + ballBox.min.x, ballBox.min.x + playerSpeed), ballBox.min.y));
+                }
+                player = GeneratePlayer(false, glm::vec2(min(1920.0f - playerBox.max.x + playerBox.min.x, playerBox.min.x + playerSpeed), 50));
+            }
+            if (spacePressed && !gameOver)
+            {
+                MoveBall(true, deltaTimeSeconds);
+            }
+            ShakeCamera(deltaTimeSeconds);
+        }
+        else if (!gameStarted)
+        {
+            RenderEditorScene(MESH_BORDER, false);
+            RenderEditorScene(MESH_DESIGN_GRID, false);
+            RenderEditorScene(MESH_SOLID_BLOCK, false);
+            RenderEditorScene(MESH_DRAGGED_BLOCK, false);
+            canStartGame = editor->CheckBlocksConnection();
+            RenderEditorScene(MESH_REMAINING_BLOCKS, canStartGame);
+            string message1 = "Score: " + to_string(score);;
+            string message2 = "Double Damage";
+            string message3 = "1 X Solid Block";
+            string message4 = "1 X Life";
+            string message5 = "Cost: ";
+            textRenderer->RenderText(message1, 125, 75, 1, Colors::GRAY);
+            textRenderer->RenderText(message2, 75, 225, 1, Colors::GRAY);
+            textRenderer->RenderText(message5 + "500", 125, 300, 1, Colors::GRAY);
+            textRenderer->RenderText(message3, 25, 725, 1, Colors::GRAY);
+            textRenderer->RenderText(message5 + "100", 125, 800, 1, Colors::GRAY);
+            textRenderer->RenderText(message4, 100, 925, 1, Colors::GRAY);
+            textRenderer->RenderText(message5 + "400", 125, 1000, 1, Colors::GRAY);
+        }
+        if (gameOver)
+        {
+            string message1 = "Game Over!";
+            string message2 = "Your score : " + to_string(score);
+            string message3 = "Press R to restart";
+            glm::vec3 pos = glm::vec3(0.0f, 0.0f, 10.0f);
+            Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::CREAM, window->props.resolution.x, window->props.resolution.y);
+            RenderMesh2D(overlay, glm::mat3(1), Colors::CREAM);
+            glDisable(GL_DEPTH_TEST);
+            textRenderer->RenderText(message1, window->props.resolution.x / 2 - 300, window->props.resolution.y / 2 - 200, 2, Colors::DARK_GRAY);
+            textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100, 2, Colors::DARK_GRAY);
+            textRenderer->RenderText(message3, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2, 2, Colors::DARK_GRAY);
+            glEnable(GL_DEPTH_TEST);
+        }
+    }
+    
 }
 
-void Breakout::StartGame()
+void Breakout::StartGame(bool keepInfo)
 {
+    if (!keepInfo)
+    {
+        remainingBricks = 1;
+        payerLives = 72;
+        score = 0;
+        doubleDamage = false;
+        editor->currentMaxBlocks = 5;
+        // DE PUS INAPOI 12 DIN FIECARE
+        purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::PURPLE);
+        grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::GRAY);
+        orangeBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::ORANGE);
+        yellowBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::YELLOW);
+        blueBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 12, 6, Colors::BLUE);
+	}
     gameStarted = true;
     gameOver = false;
 	spacePressed = false;
-    remainingBricks = 72;
-    payerLives = 1;
-    score = 0;
-    // DE PUS INAPOI 12 DIN FIECARE
+    keepPlayerInfo = false;
 	player = GeneratePlayer(true, glm::vec2(0, 0));
 	ball = GenerateBall(true, glm::vec2(0, 0));
-    purpleBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::PURPLE);
-    grayBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::GRAY);
-	orangeBricks = GenerateBricksGrid(0.0f, 500.0f,2.0f, 158.1f, 80.0f, 1, 6, Colors::ORANGE);
-	yellowBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::YELLOW);
-	blueBricks = GenerateBricksGrid(0.0f, 500.0f, 2.0f, 158.1f, 80.0f, 1, 6, Colors::BLUE);
     glm::vec3 pos = glm::vec3(0.0f, window->props.resolution.y - 75.0f, 0.0f);
     topBar = MeshFactory::CreateRectangle("top_bar", pos, Colors::DARK_GRAY, window->props.resolution.x, 75.0f);
 }
@@ -466,9 +499,17 @@ bool Breakout::CheckAllBricksCollisions(glm::vec2 newBallPos)
                         GameUIElement& backBrick = GetBrickInBack(brick, type);
                         if (!IsBrickInFront(brick, type) && backBrick.visible)
                         {
+                            if (type == BLUE_BRICK)
+                            {
+                                remainingBricks--;
+                            }
 							backBrick.isBreaking = true;
 							IncreaseScore(backBrick.type);
                         }
+					}
+                    if (type == BLUE_BRICK)
+                    {
+                        remainingBricks--;
 					}
                     brick.isBreaking = true;
 					IncreaseScore(type);
@@ -660,6 +701,26 @@ void Breakout::PlayerLostLife()
     }
 }
 
+void Breakout::CheckUpgrades(UpgradeID id)
+{
+    if (id == DOUBLE_DAMAGE && score >= 500)
+    {
+        score -= 500;
+        doubleDamage = true;
+    }
+    else if (id == EXTRA_LIFE && score >= 400)
+    {
+        score -= 400;
+        payerLives++;
+    }
+    else if (id == EXTRA_BLOCK && score >= 100 && editor->currentMaxBlocks < MAX_BLOCKS)
+    {
+		score -= 100;
+		editor->currentMaxBlocks++;
+		editor->GenerateRemainingBlocksMeshes(550.0f, 970.0f, 20.0f, 70.0f, 70.0f);
+    }
+}
+
 void Breakout::OnKeyPress(int key, int mods)
 {
     if (key == GLFW_KEY_SPACE && gameStarted && !spacePressed)
@@ -671,11 +732,17 @@ void Breakout::OnKeyPress(int key, int mods)
         ballDirection.y = ballSpeed * cos(glm::radians(45.0f));
     }
     if (key == GLFW_KEY_R && gameOver) {
-        StartGame();
+        StartGame(false);
     }
-    if (key == GLFW_KEY_E && gameOver) {
+    if (key == GLFW_KEY_E && ballDirection.y > 0)
+    {
+		// prevent entering editor mode while ball is moving down
         gameStarted = false;
-        gameOver = false;
+		keepPlayerInfo = true;
+
+        editor->GenerateDesignGridMeshes(550.0f, 40.0f, 20.0f, 70.0f, 70.0f);
+        editor->GenerateRemainingBlocksMeshes(550.0f, 970.0f, 20.0f, 70.0f, 70.0f);
+        editor->GenerateSolidBlock(215.0f, 500.0f, 90.0f, 90.0f);
     }
 }
 
@@ -693,8 +760,17 @@ void Breakout::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
         if (editor->CheckStartButtonClicked(glm::vec2(mouseX, mouseY)) && canStartGame)
         {
 			gameStarted = true;
-            StartGame();
+            StartGame(keepPlayerInfo);
         }
+        if (!gameStarted)
+        {
+            UpgradeID type = editor->GetUpgradeButtonUnderMouse(glm::vec2(mouseX, mouseY));
+            if (type != NO_UPGRADE)
+            {
+                CheckUpgrades(type);
+            }
+        }
+        
     }
     else if (button == 2)
     {

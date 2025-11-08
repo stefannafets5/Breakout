@@ -8,7 +8,7 @@
 
 namespace breakout
 {
-    static int MAX_BLOCKS = 10;
+    static int MAX_BLOCKS = 14;
 
     enum BlockID
     {
@@ -18,6 +18,14 @@ namespace breakout
         START_BUTTON = 3,
         REMAINING_BLOCK = 4
     };
+
+    enum UpgradeID
+    {
+		NO_UPGRADE = 0,
+        DOUBLE_DAMAGE = 1,
+        EXTRA_LIFE = 2,
+		EXTRA_BLOCK = 3,
+	};
 
     struct UIElement
     {
@@ -49,6 +57,7 @@ namespace breakout
         void ReleaseSolidBlock(const glm::vec2& mousePos);
         void RemoveSolidBlock(const glm::vec2& mousePos);
         bool CheckStartButtonClicked(const glm::vec2& mousePos);
+        UpgradeID GetUpgradeButtonUnderMouse(const glm::vec2& mousePos);
         bool CheckBlocksConnection();
         std::vector<UIElement> designGridMeshes;
         std::vector<UIElement> remainingBlocksMeshes;
@@ -56,11 +65,11 @@ namespace breakout
         UIElement solidBlock;
         UIElement* draggedBlock = nullptr;
         bool isDraggingSolidBlock = false;
+        int currentMaxBlocks = 5;
         std::vector<std::vector<bool>> designedShip;
 
     private:
 
-        glm::ivec2 GetGridCellFromPos(const glm::vec2& worldPos) const;
         UIElement* GetElementUnderMouse(const glm::vec2& mousePos);
 
     private:

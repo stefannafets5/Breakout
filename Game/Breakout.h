@@ -75,13 +75,14 @@ namespace breakout
         bool CheckBrickCollision(GameUIElement brick, glm::vec2 newBallPos);
 		bool CheckAllBricksCollisions(glm::vec2 newBallPos);
         bool BreakBrick(GameUIElement& brick, GameBlockID brickType);
+        bool CheckPlayerCollision(glm::vec2 newBallPos);
+		void CheckUpgrades(UpgradeID id);
         void MoveBall(bool start, float time);
         void IncreaseScore(GameBlockID brickType);
         void RenderGameScene(GameBlockID id);
 		void ShakeCamera(float deltaTimeSeconds);
-        void StartGame();
+        void StartGame(bool keepInfo);
         void PlayerLostLife();
-		bool CheckPlayerCollision(glm::vec2 newBallPos);
 
 		gfxc::TextRenderer* textRenderer;
 		gfxc::Camera* camera;
@@ -99,6 +100,7 @@ namespace breakout
 		bool gameOver = false;
 		bool spacePressed = false;
 		bool cameraShake = false;
+		bool keepPlayerInfo = false;
 		int remainingBricks = 72;
         int payerLives = 3;
         int score = 0;
@@ -107,7 +109,7 @@ namespace breakout
 		AABB playerBox, ballBox;
         glm::vec2 ballDirection = glm::vec2(0.0f);
         glm::vec2 originalCameraPos;
-        float ballSpeed = 400.0f;
+        float ballSpeed = 450.0f;
 		float shakeTime = 0.0f;
     };
 }
