@@ -79,6 +79,8 @@ std::vector<Mesh*> Editor::GenerateBorderMeshes(float leftBarWidth ,float border
     borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_inner_divider3", glm::vec3(0, 700, 0), Colors::RED, 500, borderThickness));
     borderMeshes.push_back(MeshFactory::CreateRectangle("left_bar_inner_divider4", glm::vec3(0, 900, 0), Colors::RED, 500, borderThickness));
 
+	backgroundMesh = MeshFactory::CreateRectangle("background", glm::vec3(0, 0, -10), Colors::BLUE_BLACK, width, height);
+
     return borderMeshes;
 }
 

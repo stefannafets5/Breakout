@@ -71,6 +71,7 @@ void Breakout::RenderEditorScene(MeshesID id, bool startEnabled)
     }
     else if (id == MESH_BORDER)
     {
+		RenderMesh2D(editor->backgroundMesh, glm::mat3(1), Colors::BLUE_BLACK);
         for (Mesh * mesh : editor->borderMeshes)
         {
             RenderMesh2D(mesh, glm::mat3(1), Colors::RED);
@@ -110,6 +111,7 @@ void Breakout::RenderGameScene(GameBlockID id)
 {
     if (id == TOP_BAR)
     {
+        RenderMesh2D(editor->backgroundMesh, glm::mat3(1), Colors::BLUE_BLACK);
         RenderMesh2D(topBar, glm::mat3(1), Colors::DARK_GRAY);
 	}
     else if (id == PLAYER)
@@ -266,13 +268,15 @@ void Breakout::Update(float deltaTimeSeconds)
             string message3 = "1 X Solid Block";
             string message4 = "1 X Life";
             string message5 = "Cost: ";
-            textRenderer->RenderText(message1, 125, 75, 1, Colors::GRAY);
-            textRenderer->RenderText(message2, 75, 225, 1, Colors::GRAY);
-            textRenderer->RenderText(message5 + "500", 125, 300, 1, Colors::GRAY);
-            textRenderer->RenderText(message3, 25, 725, 1, Colors::GRAY);
-            textRenderer->RenderText(message5 + "100", 125, 800, 1, Colors::GRAY);
-            textRenderer->RenderText(message4, 100, 925, 1, Colors::GRAY);
-            textRenderer->RenderText(message5 + "400", 125, 1000, 1, Colors::GRAY);
+            glDisable(GL_DEPTH_TEST);
+            textRenderer->RenderText(message1, 125, 75, 1, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message2, 75, 225, 1, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message5 + "500", 125, 300, 1, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message3, 25, 725, 1, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message5 + "100", 125, 800, 1, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message4, 100, 925, 1, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message5 + "400", 125, 1000, 1, Colors::LIGHT_GRAY);
+            glEnable(GL_DEPTH_TEST);
         }
         if (gameOver)
         {

@@ -65,6 +65,7 @@ namespace breakout
         std::vector<Mesh*> borderMeshes;
         UIElement solidBlock;
         UIElement* draggedBlock = nullptr;
+		Mesh* backgroundMesh;
         bool isDraggingSolidBlock = false;
         int currentMaxBlocks = 5;
 
