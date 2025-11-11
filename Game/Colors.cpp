@@ -11,4 +11,3 @@ const glm::vec3 Colors::WHITE = glm::vec3(1.0f, 1.0f, 1.0f);
 const glm::vec3 Colors::ORANGE = glm::vec3(0.95f, 0.45f, 0.25f);
 const glm::vec3 Colors::PURPLE = glm::vec3(0.5f, 0.0f, 0.5f);
 const glm::vec3 Colors::YELLOW = glm::vec3(1.0f, 1.0f, 0.0f);
-const glm::vec3 Colors::CREAM = glm::vec3(1.0f, 0.92f, 0.8f);

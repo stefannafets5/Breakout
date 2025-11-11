@@ -203,11 +203,11 @@ void Breakout::Update(float deltaTimeSeconds)
         string message1 = "You Win!";
         string message2 = "Your score:" + to_string(score);
         glm::vec3 pos = glm::vec3(0.0f, 0.0f, 10.0f);
-        Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::CREAM, window->props.resolution.x, window->props.resolution.y);
-        RenderMesh2D(overlay, glm::mat3(1), Colors::CREAM);
+        Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::BLUE_BLACK, window->props.resolution.x, window->props.resolution.y);
+        RenderMesh2D(overlay, glm::mat3(1), Colors::BLUE_BLACK);
         glDisable(GL_DEPTH_TEST);
-        textRenderer->RenderText(message1, window->props.resolution.x / 2 - 240, window->props.resolution.y / 2 - 200, 2, Colors::DARK_GRAY);
-        textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100, 2, Colors::DARK_GRAY);
+        textRenderer->RenderText(message1, window->props.resolution.x / 2 - 240, window->props.resolution.y / 2 - 200, 2, Colors::LIGHT_GRAY);
+        textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100, 2, Colors::LIGHT_GRAY);
         glEnable(GL_DEPTH_TEST);
     }
     else
@@ -284,12 +284,12 @@ void Breakout::Update(float deltaTimeSeconds)
             string message2 = "Your score : " + to_string(score);
             string message3 = "Press R to restart";
             glm::vec3 pos = glm::vec3(0.0f, 0.0f, 10.0f);
-            Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::CREAM, window->props.resolution.x, window->props.resolution.y);
-            RenderMesh2D(overlay, glm::mat3(1), Colors::CREAM);
+            Mesh* overlay = MeshFactory::CreateRectangle("overlay", pos, Colors::BLUE_BLACK, window->props.resolution.x, window->props.resolution.y);
+            RenderMesh2D(overlay, glm::mat3(1), Colors::BLUE_BLACK);
             glDisable(GL_DEPTH_TEST);
-            textRenderer->RenderText(message1, window->props.resolution.x / 2 - 300, window->props.resolution.y / 2 - 200, 2, Colors::DARK_GRAY);
-            textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100, 2, Colors::DARK_GRAY);
-            textRenderer->RenderText(message3, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2, 2, Colors::DARK_GRAY);
+            textRenderer->RenderText(message1, window->props.resolution.x / 2 - 300, window->props.resolution.y / 2 - 200, 2, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message2, window->props.resolution.x / 2 - 430, window->props.resolution.y / 2 - 100, 2, Colors::LIGHT_GRAY);
+            textRenderer->RenderText(message3, window->props.resolution.x / 2 - 550, window->props.resolution.y / 2, 2, Colors::LIGHT_GRAY);
             glEnable(GL_DEPTH_TEST);
         }
     }

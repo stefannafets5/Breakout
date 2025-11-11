@@ -14,5 +14,4 @@ public:
     static const glm::vec3 PURPLE;
     static const glm::vec3 ORANGE;
     static const glm::vec3 YELLOW;
-	static const glm::vec3 CREAM;
 };
