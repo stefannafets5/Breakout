@@ -86,12 +86,13 @@ std::vector<Mesh*> Editor::GenerateBorderMeshes(float leftBarWidth ,float border
 
 std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, float yOffset, float spaceBetweenCells, float width, float height)
 {
+	currentBlocks = 0;
 	remainingBlocksMeshes.clear();
 
     float xSpace = width + spaceBetweenCells;
 
 	// Generate remaining blocks
-    for (int i = 0; i < currentMaxBlocks; i++)
+    for (int i = 0; i < MAX_BLOCKS; i++)
     {
         glm::vec3 pos(designGridBottomLeft.x + xOffset + i * xSpace, designGridBottomLeft.y + yOffset, 0);
         std::string name = "green_block_" + std::to_string(i);
@@ -108,6 +109,15 @@ std::vector<UIElement> Editor::GenerateRemainingBlocksMeshes(float xOffset, floa
     Mesh* startButton = MeshFactory::CreateStartButton("start_button", glm::vec3(buttonX, buttonY, 0), Colors::GREEN, width, height);
 	UIElement startButtonElement = GenerateUIElement("start_button", glm::vec2(buttonX, buttonY), width, height, BlockID::START_BUTTON, startButton, true, 0 , glm::ivec2(-1, -1));
     remainingBlocksMeshes.push_back(startButtonElement);
+
+    for (int i = 0; i < currentMaxBlocks; i++)
+    {
+        remainingBlocksMeshes[i].visible = true;
+	}
+    for (int i = currentMaxBlocks; i < MAX_BLOCKS; i++)
+    {
+        remainingBlocksMeshes[i].visible = false;
+    }
 
     return remainingBlocksMeshes;
 }
@@ -280,6 +290,20 @@ bool Editor::CheckStartButtonClicked(const glm::vec2& mousePos)
         return true;
     }
     return false;
+}
+
+void Editor::IncreaseBlockCapacity()
+{
+	if (currentMaxBlocks >= MAX_BLOCKS) return;
+	currentMaxBlocks++;
+    for (int i = 0; i < MAX_BLOCKS; i++)
+    {
+        if (remainingBlocksMeshes[i].visible == false)
+        {
+            remainingBlocksMeshes[i].visible = true;
+            break;
+        }
+    }
 }
 
 UIElement* Editor::GetElementUnderMouse(const glm::vec2& mousePos)

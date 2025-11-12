@@ -718,9 +718,8 @@ void Breakout::CheckUpgrades(UpgradeID id)
     }
     else if (id == EXTRA_BLOCK && score >= 100 && editor->currentMaxBlocks < MAX_BLOCKS)
     {
+		editor->IncreaseBlockCapacity();
 		score -= 100;
-		editor->currentMaxBlocks++;
-		editor->GenerateRemainingBlocksMeshes(550.0f, 970.0f, 20.0f, 70.0f, 70.0f);
     }
 }
 

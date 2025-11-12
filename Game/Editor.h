@@ -57,6 +57,7 @@ namespace breakout
         void DragSolidBlock(const glm::vec2& mousePos);
         void ReleaseSolidBlock(const glm::vec2& mousePos);
         void RemoveSolidBlock(const glm::vec2& mousePos);
+		void IncreaseBlockCapacity();
         bool CheckStartButtonClicked(const glm::vec2& mousePos);
         bool CheckBlocksConnection();
         std::vector<std::vector<bool>> designedShip;
